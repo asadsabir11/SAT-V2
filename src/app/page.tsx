@@ -75,6 +75,18 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SAT Stars banner — real November 2026 SAT results, kept right after the
+          hero so it's visible without much scrolling, per founder's request. */}
+      <section className="section" style={{ paddingTop: 24, paddingBottom: 0 }}>
+        <div className="container" style={{ textAlign: "center" }}>
+          <img
+            src="/sat-stars-nov-2026.png"
+            alt="Celebrating our SAT Stars — November 2026 SAT results for seven Digital Tutor students. Top score 1,510 by Rohit Tiwari, average score 1,450, range 1,360-1,510."
+            style={{ maxWidth: 480, width: "100%", borderRadius: 16, boxShadow: "0 12px 32px rgba(7,27,51,.18)" }}
+          />
+        </div>
+      </section>
+
       {/* Program picker */}
       <section className="section" style={{ paddingBottom: 20 }}>
         <div className="container">
