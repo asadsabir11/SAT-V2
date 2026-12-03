@@ -75,18 +75,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SAT Stars banner — real November 2026 SAT results, kept right after the
-          hero so it's visible without much scrolling, per founder's request. */}
-      <section className="section" style={{ paddingTop: 24, paddingBottom: 0 }}>
-        <div className="container" style={{ textAlign: "center" }}>
-          <img
-            src="/sat-stars-nov-2026.png"
-            alt="Celebrating our SAT Stars — November 2026 SAT results for seven Digital Tutor students. Top score 1,510 by Rohit Tiwari, average score 1,450, range 1,360-1,510."
-            style={{ maxWidth: 480, width: "100%", borderRadius: 16, boxShadow: "0 12px 32px rgba(7,27,51,.18)" }}
-          />
-        </div>
-      </section>
-
       {/* Program picker */}
       <section className="section" style={{ paddingBottom: 20 }}>
         <div className="container">
@@ -174,6 +162,23 @@ export default function Home() {
             </div>
             <Link href="/amna-shamima" className="btn" style={{ flexShrink: 0, background: "#fff", color: "#4c1d95", fontWeight: 800, padding: "14px 30px", fontSize: "1rem" }}>Visit →</Link>
           </div>
+        </div>
+      </section>
+
+      {/* SAT Stars banner — real November 2026 SAT results. */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container" style={{ textAlign: "center" }}>
+          <div className="eyebrow" style={{ justifyContent: "center" }}>November 2026 results</div>
+          <h2 className="title">Celebrating Our SAT Stars</h2>
+          <p className="lead" style={{ margin: "0 auto 24px", maxWidth: 640 }}>
+            Seven Digital Tutor students sat the SAT in November 2026 — congratulations to all of them on their
+            hard work and preparation.
+          </p>
+          <img
+            src="/sat-stars-nov-2026.png"
+            alt="Celebrating our SAT Stars — November 2026 SAT results for seven Digital Tutor students. Top score 1,510 by Rohit Tiwari, average score 1,450, range 1,360-1,510."
+            style={{ maxWidth: 480, width: "100%", borderRadius: 16, boxShadow: "0 12px 32px rgba(7,27,51,.18)" }}
+          />
         </div>
       </section>
 
