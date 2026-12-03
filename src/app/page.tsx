@@ -75,6 +75,39 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SAT Stars banner — real November 2026 SAT results. */}
+      <section className="section" style={{ paddingBottom: 20 }}>
+        <div className="container">
+          <div style={{ textAlign: "center" }}>
+            <div className="eyebrow" style={{ justifyContent: "center" }}>November 2026 results</div>
+            <h2 className="title">Celebrating Our SAT Stars</h2>
+            <p className="lead" style={{ margin: "0 auto 24px", maxWidth: 640 }}>
+              Seven Digital Tutor students sat the SAT in November 2026 — congratulations to all of them on their
+              hard work and preparation.
+            </p>
+          </div>
+          <div className="grid grid-2" style={{ marginTop: 8, alignItems: "center" }}>
+            <div style={{ textAlign: "center" }}>
+              <img
+                src="/sat-stars-nov-2026.png"
+                alt="Celebrating our SAT Stars — November 2026 SAT results for seven Digital Tutor students. Top score 1,510 by Rohit Tiwari, average score 1,450, range 1,360-1,510."
+                style={{ maxWidth: 480, width: "100%", borderRadius: 16, boxShadow: "0 12px 32px rgba(7,27,51,.18)" }}
+              />
+            </div>
+            <div className="hero-panel" style={{ transform: "none" }}>
+              <div className="eyebrow" style={{ color: "#5eead4", marginBottom: 20 }}>Why it matters</div>
+              <div className="stat"><strong>1,510</strong><span>Top score — Rohit Tiwari</span></div>
+              <div className="stat"><strong>1,450</strong><span>Average score across all seven students</span></div>
+              <div className="stat"><strong>1,360–1,510</strong><span>Full score range this sitting</span></div>
+              <div className="stat"><strong>7 students</strong><span>Prepared through The Digital Tutor&apos;s SAT program</span></div>
+              <div style={{ marginTop: 20 }}>
+                <CTAButton href="/register">Register for SAT →</CTAButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Program picker */}
       <section className="section" style={{ paddingBottom: 20 }}>
         <div className="container">
@@ -161,39 +194,6 @@ export default function Home() {
               </div>
             </div>
             <Link href="/amna-shamima" className="btn" style={{ flexShrink: 0, background: "#fff", color: "#4c1d95", fontWeight: 800, padding: "14px 30px", fontSize: "1rem" }}>Visit →</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* SAT Stars banner — real November 2026 SAT results. */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <div style={{ textAlign: "center" }}>
-            <div className="eyebrow" style={{ justifyContent: "center" }}>November 2026 results</div>
-            <h2 className="title">Celebrating Our SAT Stars</h2>
-            <p className="lead" style={{ margin: "0 auto 24px", maxWidth: 640 }}>
-              Seven Digital Tutor students sat the SAT in November 2026 — congratulations to all of them on their
-              hard work and preparation.
-            </p>
-          </div>
-          <div className="grid grid-2" style={{ marginTop: 8, alignItems: "center" }}>
-            <div style={{ textAlign: "center" }}>
-              <img
-                src="/sat-stars-nov-2026.png"
-                alt="Celebrating our SAT Stars — November 2026 SAT results for seven Digital Tutor students. Top score 1,510 by Rohit Tiwari, average score 1,450, range 1,360-1,510."
-                style={{ maxWidth: 480, width: "100%", borderRadius: 16, boxShadow: "0 12px 32px rgba(7,27,51,.18)" }}
-              />
-            </div>
-            <div className="hero-panel" style={{ transform: "none" }}>
-              <div className="eyebrow" style={{ color: "#5eead4", marginBottom: 20 }}>Why it matters</div>
-              <div className="stat"><strong>1,510</strong><span>Top score — Rohit Tiwari</span></div>
-              <div className="stat"><strong>1,450</strong><span>Average score across all seven students</span></div>
-              <div className="stat"><strong>1,360–1,510</strong><span>Full score range this sitting</span></div>
-              <div className="stat"><strong>7 students</strong><span>Prepared through The Digital Tutor&apos;s SAT program</span></div>
-              <div style={{ marginTop: 20 }}>
-                <CTAButton href="/register">Register for SAT →</CTAButton>
-              </div>
-            </div>
           </div>
         </div>
       </section>
