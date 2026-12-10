@@ -5,7 +5,7 @@ import { upload } from "@vercel/blob/client";
 import { PageHero } from "@/components/site";
 import { trackInitiateCheckout, trackPaymentSubmitted } from "@/lib/analyticsClient";
 
-const AMOUNT_DUE = 5300;
+const AMOUNT_DUE = 50000;
 const WA_URL     = process.env.NEXT_PUBLIC_PAYMENT_WHATSAPP_URL ?? "";
 // Same bank account as O-Level — one shared account, not a separate one per program.
 const BANK_NAME        = process.env.NEXT_PUBLIC_OLEVEL_BANK_NAME ?? "";
@@ -159,10 +159,10 @@ function UnlockForm() {
           <div className="card" style={{ marginBottom: 28, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
             <div>
               <p style={{ margin: 0, fontWeight: 800, color: "var(--navy)" }}>Full SAT Access</p>
-              <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: ".85rem" }}>Monthly subscription · renews every month</p>
+              <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: ".85rem" }}>One-time payment · 12-week course</p>
             </div>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: "1.5rem", fontWeight: 900, color: "var(--navy)" }}>PKR {AMOUNT_DUE.toLocaleString()}<span style={{ fontSize: "1rem", fontWeight: 700, color: "var(--muted)" }}>/mo</span></div>
+              <div style={{ fontSize: "1.5rem", fontWeight: 900, color: "var(--navy)" }}>PKR {AMOUNT_DUE.toLocaleString()}</div>
             </div>
           </div>
 

@@ -445,9 +445,9 @@ export default function Home() {
             <PricingCard
               recommended
               name="Core Plan"
-              price="$19/mo · ~PKR 5,300/mo"
+              price="PKR 50,000"
               href="/register?plan=Core"
-              items={["Weekly live class","AI tutor access","Monthly mock test","Parent progress report","Regional support group"]}
+              items={["One-time payment for the full 12-week course","Weekly live class","AI tutor access","Monthly mock test","Parent progress report","Regional support group"]}
             />
           </div>
           <div className="actions" style={{ marginTop: 28 }}>

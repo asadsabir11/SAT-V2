@@ -47,6 +47,9 @@ const STATUS_META: Record<Challan["status"], { label: string; bg: string; color:
 };
 
 function fmtPeriod(period: string) {
+  // SAT's one-time course fee uses the literal sentinel period "one-time"
+  // rather than a "YYYY-MM" month, so it can't be parsed as a date.
+  if (period === "one-time") return "One-time";
   const [y, m] = period.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 }

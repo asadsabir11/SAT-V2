@@ -33,6 +33,10 @@ const STATUS_META: Record<Challan["status"], { label: string; bg: string; color:
 };
 
 function fmtPeriod(period: string) {
+  // SAT switched to a one-time course fee — that challan's period is the
+  // literal sentinel "one-time" rather than a "YYYY-MM" month, so it can't
+  // be parsed as a date.
+  if (period === "one-time") return "One-time";
   const [y, m] = period.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 }
@@ -150,7 +154,7 @@ export default function FeesPage() {
         backHref={me?.program === "punjab-9th" ? "/punjab-board-9th-class/portal" : me?.program === "punjab-10th" ? "/punjab-board-10th-class/portal" : "/dashboard"}
         backLabel={me?.program === "punjab-9th" || me?.program === "punjab-10th" ? "My Portal" : "Dashboard"}
       >
-        View your monthly fee challans and submit payment proof for verification.
+        View your fee challans and submit payment proof for verification.
       </PageHero>
       <section className="section">
         <div className="container" style={{ maxWidth: 900 }}>

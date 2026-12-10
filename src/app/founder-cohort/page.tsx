@@ -89,7 +89,7 @@ export default async function SatFoundingCohort() {
       <section className="section soft">
         <div className="container">
           <div className="eyebrow">SAT curriculum</div>
-          <h2 className="title">Eight Weeks. One Clear SAT Prep Arc.</h2>
+          <h2 className="title">Twelve Weeks. One Clear SAT Prep Arc.</h2>
           <div className="grid grid-2">
             {WEEKS.map((w, i) => (
               <div className="card" key={w}>
@@ -105,7 +105,7 @@ export default async function SatFoundingCohort() {
         <div className="container grid grid-2" style={{ alignItems: "center" }}>
           <div>
             <div className="eyebrow" style={{ color: "#5eead4" }}>SAT founding-cohort pricing</div>
-            <h2 className="title">$19/mo · ~PKR 5,300/mo</h2>
+            <h2 className="title">PKR 50,000 · one-time, 12-week course</h2>
             <p className="lead">
               Early SAT cohort members help shape class times, reporting, community support, and what we build next.
             </p>

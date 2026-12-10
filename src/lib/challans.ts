@@ -8,10 +8,19 @@ import { findApprovedScholarshipForStudent } from "@/lib/scholarships";
 import { createNotification } from "@/lib/notifications";
 import { sendChallanGenerated } from "@/lib/email";
 
+// SAT pricing switched from a monthly subscription to a one-time, 12-week
+// course fee on 2026-12-10. Students already unlocked before that date keep
+// billing monthly at the old rate (they never agreed to the new terms);
+// anyone unlocked on or after it is billed once, under the new rate — never
+// regenerated on later monthly runs, since SAT_ONE_TIME_PERIOD never
+// changes, unlike the real "YYYY-MM" period used for legacy students.
 // Must match the SAT unlock page's AMOUNT_DUE — kept as a separate constant
 // here rather than imported, since that page's constant isn't exported and
-// this is the only other place that needs to know the flat monthly fee.
-const SAT_MONTHLY_FEE = 5300;
+// this is the only other place that needs to know the fee.
+const SAT_ONE_TIME_PRICING_CUTOFF = new Date("2026-12-10T00:00:00Z");
+const SAT_LEGACY_MONTHLY_FEE = 5300;
+const SAT_ONE_TIME_FEE = 50000;
+const SAT_ONE_TIME_PERIOD = "one-time";
 // Must match the punjab-9th unlock page's AMOUNT_DUE, same reasoning.
 const PUNJAB9TH_MONTHLY_FEE = 10000;
 // Must match the punjab-10th unlock page's AMOUNT_DUE, same reasoning.
@@ -123,13 +132,16 @@ export async function generateMonthlyChallans(period: string): Promise<{ created
   for (const s of satStudents) {
     if (s.access_level !== "unlocked") continue;
     if (await findApprovedScholarshipForStudent(s.id, "sat")) continue;
+    const isLegacyMonthly = s.approved_at !== null && new Date(s.approved_at) < SAT_ONE_TIME_PRICING_CUTOFF;
+    const satPeriod = isLegacyMonthly ? period : SAT_ONE_TIME_PERIOD;
+    const satFee = isLegacyMonthly ? SAT_LEGACY_MONTHLY_FEE : SAT_ONE_TIME_FEE;
     const exists = await sql`
-      SELECT id FROM challans WHERE student_user_id = ${s.id} AND program = 'sat' AND subject = '' AND period = ${period} LIMIT 1
+      SELECT id FROM challans WHERE student_user_id = ${s.id} AND program = 'sat' AND subject = '' AND period = ${satPeriod} LIMIT 1
     `;
     if (exists.length > 0) { skipped++; continue; }
     await sql`
       INSERT INTO challans (id, student_user_id, student_email, student_name, program, subject, period, amount_due)
-      VALUES (${crypto.randomUUID()}, ${s.id}, ${s.email}, ${s.name}, 'sat', '', ${period}, ${SAT_MONTHLY_FEE})
+      VALUES (${crypto.randomUUID()}, ${s.id}, ${s.email}, ${s.name}, 'sat', '', ${satPeriod}, ${satFee})
     `;
     created++;
     notifiedStudents.set(s.id, { email: s.email, name: s.name });
