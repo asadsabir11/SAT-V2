@@ -316,6 +316,11 @@ export default function Home() {
                 resources as anyone else — yet still struggle. The gap is not content. It is
                 structure, accountability, and a teacher who actually shows up every week.
               </p>
+              <p style={{ marginTop: 16 }}>
+                <Link href="/our-teaching-approach" style={{ color: "var(--blue)", fontWeight: 700 }}>
+                  Read about our teaching approach →
+                </Link>
+              </p>
             </div>
             <div className="card" style={{ background: "linear-gradient(145deg,#f4f8ff,#edfdf9)" }}>
               <div className="eyebrow">The larger vision</div>

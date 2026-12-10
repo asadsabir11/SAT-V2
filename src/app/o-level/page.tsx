@@ -406,6 +406,11 @@ export default async function OLevelPage() {
             </div>
             <div style={{ maxWidth: 780, margin: "40px auto 0" }}>
               <InstructorProfile instructor={instructor} />
+              <p style={{ textAlign: "center", marginTop: 20 }}>
+                <Link href="/our-teaching-approach" style={{ color: "var(--blue)", fontWeight: 700 }}>
+                  Read about our teaching approach →
+                </Link>
+              </p>
             </div>
           </div>
         </section>
