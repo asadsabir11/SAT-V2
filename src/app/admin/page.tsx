@@ -491,36 +491,40 @@ export default function Admin() {
           </div>
 
           {loading ? (
-            <div className="card">
-              <p>Loading metrics…</p>
-            </div>
+            isFounder && (
+              <div className="card">
+                <p>Loading metrics…</p>
+              </div>
+            )
           ) : (
-            <>
-              <div className="grid grid-4">
-                {cards.map(([l, v, d]) => (
-                  <DashboardCard key={l} label={String(l)} value={String(v)} detail={String(d)} />
-                ))}
-              </div>
-
-              <div style={{ marginTop: 32 }}>
-                <div className="eyebrow" style={{ marginBottom: 12 }}>Registered students</div>
+            isFounder && (
+              <>
                 <div className="grid grid-4">
-                  <BigNavCard href="/admin/sat-students" icon="🎓" title="SAT Registered Students" count={m?.totalLeads ?? "—"} accent="#155eef" />
-                  <BigNavCard href="/admin/o-level-leads" icon="🎓" title="O Level Registered Students" count={m?.oLevelLeads ?? "—"} accent="#4338ca" />
-                  <BigNavCard href="/admin/scholarship-students" icon="🎓" title="Scholarship Students" count={scholarshipStudentCount ?? "—"} accent="#b45309" />
-                  <BigNavCard href="/admin/punjab-9th-leads" icon="📗" title="Punjab 9th Class Leads" count={punjab9thLeadCount ?? "—"} accent="#ea580c" />
-                  <BigNavCard href="/admin/punjab-10th-leads" icon="📙" title="Punjab 10th Class Leads" count={punjab10thLeadCount ?? "—"} accent="#b45309" />
-                  <BigNavCard href="/admin/amna-shamima-leads" icon="🤖" title="Amna Shamima AI Course Leads" count={amnaShamimaLeadCount ?? "—"} accent="#7c3aed" />
-                  <BigNavCard href="/admin/a-level-leads" icon="🎯" title="A Level Leads" count={aLevelLeadCount ?? "—"} accent="#be123c" />
+                  {cards.map(([l, v, d]) => (
+                    <DashboardCard key={l} label={String(l)} value={String(v)} detail={String(d)} />
+                  ))}
                 </div>
-              </div>
 
-              <div style={{ marginTop: 20 }}>
-                <Link href="/admin/enrollment-status" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #dc2626", background: "#fef2f2", color: "#991b1b" }}>
-                  🔴 Enrollment status (Fully Booked badges) →
-                </Link>
-              </div>
-            </>
+                <div style={{ marginTop: 32 }}>
+                  <div className="eyebrow" style={{ marginBottom: 12 }}>Registered students</div>
+                  <div className="grid grid-4">
+                    <BigNavCard href="/admin/sat-students" icon="🎓" title="SAT Registered Students" count={m?.totalLeads ?? "—"} accent="#155eef" />
+                    <BigNavCard href="/admin/o-level-leads" icon="🎓" title="O Level Registered Students" count={m?.oLevelLeads ?? "—"} accent="#4338ca" />
+                    <BigNavCard href="/admin/scholarship-students" icon="🎓" title="Scholarship Students" count={scholarshipStudentCount ?? "—"} accent="#b45309" />
+                    <BigNavCard href="/admin/punjab-9th-leads" icon="📗" title="Punjab 9th Class Leads" count={punjab9thLeadCount ?? "—"} accent="#ea580c" />
+                    <BigNavCard href="/admin/punjab-10th-leads" icon="📙" title="Punjab 10th Class Leads" count={punjab10thLeadCount ?? "—"} accent="#b45309" />
+                    <BigNavCard href="/admin/amna-shamima-leads" icon="🤖" title="Amna Shamima AI Course Leads" count={amnaShamimaLeadCount ?? "—"} accent="#7c3aed" />
+                    <BigNavCard href="/admin/a-level-leads" icon="🎯" title="A Level Leads" count={aLevelLeadCount ?? "—"} accent="#be123c" />
+                  </div>
+                </div>
+
+                <div style={{ marginTop: 20 }}>
+                  <Link href="/admin/enrollment-status" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #dc2626", background: "#fef2f2", color: "#991b1b" }}>
+                    🔴 Enrollment status (Fully Booked badges) →
+                  </Link>
+                </div>
+              </>
+            )
           )}
         </div>
       </section>
