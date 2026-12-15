@@ -27,7 +27,7 @@ export async function middleware(request: NextRequest) {
     }
     // Founder-only areas: access/payment gatekeeping, parent accounts, teacher
     // accounts, and diagnostic quiz management — teachers get everything else.
-    const FOUNDER_ONLY_PREFIXES = ["/admin/access", "/admin/o-level-access", "/admin/o-level-applications", "/admin/parents", "/admin/o-level-parents", "/admin/punjab-9th-parents", "/admin/punjab-10th-parents", "/admin/teachers", "/admin/teacher-applications", "/admin/quiz", "/admin/scholarships"];
+    const FOUNDER_ONLY_PREFIXES = ["/admin/access", "/admin/o-level-access", "/admin/o-level-applications", "/admin/parents", "/admin/o-level-parents", "/admin/punjab-9th-parents", "/admin/punjab-10th-parents", "/admin/teachers", "/admin/teacher-applications", "/admin/quiz", "/admin/scholarships", "/admin/homework", "/admin/enrollment-status", "/admin/book-codes", "/admin/book-registrations", "/admin/a-level-leads", "/admin/amna-shamima-leads", "/admin/punjab-9th-leads", "/admin/punjab-10th-leads", "/admin/sat-students", "/admin/o-level-leads", "/admin/scholarship-students"];
     if (session.role === "teacher" && FOUNDER_ONLY_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
       const url = request.nextUrl.clone();
       url.pathname = "/admin";

@@ -7,9 +7,13 @@ import {
 import { sql } from "@/lib/db";
 
 
+// Founder-only: the underlying `assignments`/homework tables have no program
+// column (pre-dates multi-program support), so there's no way to scope this
+// by a teacher's granted program/subject — it would otherwise show every
+// student across every program to any teacher with any access at all.
 export async function GET(req: NextRequest) {
   const session = await getSession();
-  if (!session || session.role !== "founder" && session.role !== "teacher") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.role !== "founder") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const weekNo = new URL(req.url).searchParams.get("week");
   const [assignments, students] = await Promise.all([
@@ -26,7 +30,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
-  if (!session || session.role !== "founder" && session.role !== "teacher") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.role !== "founder") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
 

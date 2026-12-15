@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { getAssignmentById, getSubmissionById, gradeSubmission } from "@/lib/oLevelAssignments";
 import { createNotification } from "@/lib/notifications";
 import { sql } from "@/lib/db";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string; subId: string }> }) {
   const session = await getSession();
@@ -10,6 +11,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id, subId } = await params;
+  const assignment = await getAssignmentById(id);
+  if (!assignment) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const denied = await requireProgramAccess(session, "o-level", assignment.category);
+  if (denied) return denied;
   const { marks, feedback } = await req.json();
   if (typeof marks !== "number" || marks < 0) {
     return NextResponse.json({ error: "A valid marks value is required" }, { status: 400 });
@@ -17,7 +22,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   await gradeSubmission(subId, marks, feedback?.trim() || null, session.email);
 
-  const [assignment, submission] = await Promise.all([getAssignmentById(id), getSubmissionById(subId)]);
+  const submission = await getSubmissionById(subId);
   if (assignment && submission) {
     const userRows = await sql`SELECT id FROM users WHERE email = ${submission.student_email} LIMIT 1`;
     const studentUserId = (userRows[0] as { id: string } | undefined)?.id ?? null;

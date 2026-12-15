@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { ensureSatQuizTables } from "@/lib/satQuizzes";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session || session.role !== "founder" && session.role !== "teacher") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireProgramAccess(session, "sat");
+  if (denied) return denied;
   await ensureSatQuizTables();
   const { id } = await params;
   const [quiz] = await sql`SELECT * FROM quiz_sets WHERE id = ${id}`;
@@ -25,6 +28,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session || session.role !== "founder" && session.role !== "teacher") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireProgramAccess(session, "sat");
+  if (denied) return denied;
   await ensureSatQuizTables();
   const { id } = await params;
   const { title, description, subject, category, time_limit_minutes } = await req.json();
@@ -40,6 +45,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session || session.role !== "founder" && session.role !== "teacher") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireProgramAccess(session, "sat");
+  if (denied) return denied;
   await ensureSatQuizTables();
   const { id } = await params;
   await sql`DELETE FROM quiz_sets WHERE id = ${id}`;

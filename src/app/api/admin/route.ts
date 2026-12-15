@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { readData } from "@/lib/storage";
 
+// Founder-only — returns raw SAT/O-Level lead PII and the registration
+// stats that the dashboard already hides entirely from teacher accounts.
 export async function GET() {
   const session = await getSession();
-  if (!session || session.role !== "founder" && session.role !== "teacher") {
+  if (!session || session.role !== "founder") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const [students, webinar, contacts, diagnostics, oLevelLeads] = await Promise.all([

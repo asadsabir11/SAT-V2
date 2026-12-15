@@ -49,6 +49,13 @@ export function subjectSlugToLabel(slug: string): string | undefined {
   return SUBJECT_SLUGS.find((s) => s.slug === slug)?.label;
 }
 
+// Sessions store the display label (e.g. "Maths"), unlike lectures/assignments
+// which store the slug — this converts back for teacher-access checks, which
+// are keyed by slug everywhere (see teacherAccess.ts's PROGRAM_CATALOG).
+export function subjectLabelToSlug(label: string): string | undefined {
+  return SUBJECT_SLUGS.find((s) => s.label === label)?.slug;
+}
+
 export function subjectEntriesForStudyGroup(group: string): Punjab10thSubjectEntry[] {
   const labels = subjectsForStudyGroup(group);
   return SUBJECT_SLUGS.filter((s) => labels.includes(s.label));
@@ -82,6 +89,15 @@ export async function getAllPunjab10thSessions(): Promise<Punjab10thSession[]> {
     FROM live_sessions WHERE program = 'punjab-10th' ORDER BY scheduled_at DESC
   `;
   return rows as Punjab10thSession[];
+}
+
+export async function getPunjab10thSessionById(id: string): Promise<Punjab10thSession | null> {
+  await ensureColumn();
+  const rows = await sql`
+    SELECT id, subject, study_group, title, meeting_link, scheduled_at, is_active, created_by, created_at
+    FROM live_sessions WHERE id = ${id} AND program = 'punjab-10th'
+  `;
+  return (rows[0] as Punjab10thSession) ?? null;
 }
 
 // Used by the student-facing portal — active sessions for the student's

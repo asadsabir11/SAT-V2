@@ -3,13 +3,15 @@ import { getSession } from "@/lib/auth";
 import { getAllALevelQuizzes, getPublishedALevelQuizzesBySubject, createALevelQuiz } from "@/lib/aLevelQuiz";
 import { getALevelSubjectAccess } from "@/lib/aLevelAccess";
 import { ALEVEL_LECTURE_CATEGORIES, type ALevelLectureCategory } from "@/lib/lectures";
+import { filterByAccess, requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if (session.role === "founder" || session.role === "teacher") {
-    const quizzes = await getAllALevelQuizzes();
+    const all = await getAllALevelQuizzes();
+    const quizzes = await filterByAccess(session, all, () => "a-level", (q) => q.subject);
     return NextResponse.json({ quizzes });
   }
 
@@ -39,6 +41,8 @@ export async function POST(req: NextRequest) {
   if (!title || !subject || !ALEVEL_LECTURE_CATEGORIES.includes(subject)) {
     return NextResponse.json({ error: "subject and title are required" }, { status: 400 });
   }
+  const denied = await requireProgramAccess(session, "a-level", subject);
+  if (denied) return denied;
   const id = await createALevelQuiz(subject, title, description ?? "", session.email);
   return NextResponse.json({ id });
 }

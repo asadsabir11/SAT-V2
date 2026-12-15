@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth";
 import { getAllPunjab10thQuizzes, getPublishedPunjab10thQuizzesBySubject, createPunjab10thQuiz } from "@/lib/punjab10thQuiz";
 import { PUNJAB_10TH_SUBJECTS } from "@/lib/punjab10thSessions";
 import { getPunjab10thAccessLevel } from "@/lib/punjab10thAccess";
+import { subjectLabelToSlug } from "@/lib/punjab10thSessions";
+import { filterByAccess, requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
@@ -11,7 +13,8 @@ export async function GET(req: NextRequest) {
   const subjectParam = req.nextUrl.searchParams.get("subject");
 
   if (session.role === "founder" || session.role === "teacher") {
-    const quizzes = await getAllPunjab10thQuizzes();
+    const all = await getAllPunjab10thQuizzes();
+    const quizzes = await filterByAccess(session, all, () => "punjab-10th", (q) => subjectLabelToSlug(q.subject) ?? q.subject);
     return NextResponse.json({ quizzes });
   }
 
@@ -42,6 +45,8 @@ export async function POST(req: NextRequest) {
   if (!title || !subject || !(PUNJAB_10TH_SUBJECTS as readonly string[]).includes(subject)) {
     return NextResponse.json({ error: "subject and title are required" }, { status: 400 });
   }
+  const denied = await requireProgramAccess(session, "punjab-10th", subjectLabelToSlug(subject) ?? subject);
+  if (denied) return denied;
   const id = await createPunjab10thQuiz(subject, title, description ?? "", session.email);
   return NextResponse.json({ id });
 }

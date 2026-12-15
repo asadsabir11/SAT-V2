@@ -3,13 +3,15 @@ import { getSession } from "@/lib/auth";
 import { getAllPapers, getPublishedPapersBySubject, createPaper, type PaperType } from "@/lib/past-papers";
 import { OLEVEL_LECTURE_CATEGORIES, type OLevelLectureCategory } from "@/lib/lectures";
 import { getOLevelSubjectAccess } from "@/lib/olevelAccess";
+import { filterByAccess, requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if ((session.role === "founder" || session.role === "teacher")) {
-    const papers = await getAllPapers();
+    const all = await getAllPapers();
+    const papers = await filterByAccess(session, all, () => "o-level", (p) => p.subject);
     return NextResponse.json({ papers });
   }
 
@@ -40,6 +42,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "subject, title and file_url are required" }, { status: 400 });
   }
   const type: PaperType = ["question_paper", "mark_scheme", "examiner_report", "other"].includes(paper_type) ? paper_type : "question_paper";
+  const denied = await requireProgramAccess(session, "o-level", subject);
+  if (denied) return denied;
   const id = await createPaper({
     subject, title, description: description ?? "", session: examSession ?? "",
     paper_type: type, file_url, file_name: file_name ?? "", created_by: session.email,

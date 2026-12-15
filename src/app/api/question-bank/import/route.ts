@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { addBankQuestion, type BankProgram, type BankSection } from "@/lib/questionBank";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 interface ImportRow {
   program?: string;
@@ -89,6 +90,11 @@ export async function POST(req: NextRequest) {
     const correct = CORRECT_MAP[correctKey];
     if (correct === undefined) {
       errors.push({ row: rowNum, reason: `Invalid correct_answer "${r.correct_answer}" — use A, B, C, or D` });
+      continue;
+    }
+
+    if (await requireProgramAccess(session, program, section)) {
+      errors.push({ row: rowNum, reason: `You don't have access to add questions for this program/subject` });
       continue;
     }
 

@@ -6,6 +6,7 @@ import { getOLevelSubjectAccess } from "@/lib/olevelAccess";
 import { getPunjab9thAccessLevel } from "@/lib/punjab9thAccess";
 import { getPunjab10thAccessLevel } from "@/lib/punjab10thAccess";
 import { createNotification } from "@/lib/notifications";
+import { requireProgramAccess, type TeacherProgram } from "@/lib/teacherAccess";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -61,6 +62,10 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
+  const existing = await getLectureById(id);
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const denied = await requireProgramAccess(session, existing.program as TeacherProgram, existing.category);
+  if (denied) return denied;
   const body = await req.json();
   if (body.action === "publish") {
     await publishLecture(id);
@@ -101,6 +106,10 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
+  const existing = await getLectureById(id);
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const denied = await requireProgramAccess(session, existing.program as TeacherProgram, existing.category);
+  if (denied) return denied;
   await deleteLecture(id);
   return NextResponse.json({ ok: true });
 }

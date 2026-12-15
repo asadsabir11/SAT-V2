@@ -6,13 +6,15 @@ import { getOLevelAccessMap } from "@/lib/olevelAccess";
 import { getPunjab9thAccessLevel } from "@/lib/punjab9thAccess";
 import { getPunjab10thAccessLevel } from "@/lib/punjab10thAccess";
 import { getALevelAccessMap } from "@/lib/aLevelAccess";
+import { filterByAccess, requireProgramAccess, type TeacherProgram } from "@/lib/teacherAccess";
 
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if ((session.role === "founder" || session.role === "teacher")) {
-    const lectures = await getAllLectures();
+    const all = await getAllLectures();
+    const lectures = await filterByAccess(session, all, (l) => l.program as TeacherProgram, (l) => l.category);
     return NextResponse.json({ lectures, access_level: "unlocked" });
   }
 
@@ -64,6 +66,8 @@ export async function POST(req: NextRequest) {
     : prog === "a-level"
     ? (ALEVEL_LECTURE_CATEGORIES.includes(category) ? category : "computer-science-vol1")
     : (category === "english" ? "english" : category === "introduction" ? "introduction" : "math");
+  const denied = await requireProgramAccess(session, prog as TeacherProgram, cat);
+  if (denied) return denied;
   const id = await createLecture(title, description ?? "", video_url, session.email, thumbnail_url ?? "", cat, prog);
   return NextResponse.json({ id });
 }

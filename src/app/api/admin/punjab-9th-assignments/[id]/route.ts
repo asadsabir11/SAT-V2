@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getAssignmentById, updateAssignment, publishAssignment, unpublishAssignment, deleteAssignment } from "@/lib/punjab9thAssignments";
 import { createNotification } from "@/lib/notifications";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -13,6 +14,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const { id } = await params;
   const assignment = await getAssignmentById(id);
   if (!assignment) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const denied = await requireProgramAccess(session, "punjab-9th", assignment.category);
+  if (denied) return denied;
   return NextResponse.json({ assignment });
 }
 
@@ -22,7 +25,15 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
+  const existing = await getAssignmentById(id);
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const deniedExisting = await requireProgramAccess(session, "punjab-9th", existing.category);
+  if (deniedExisting) return deniedExisting;
   const body = await req.json();
+  if (typeof body.category === "string" && body.category !== existing.category) {
+    const deniedNew = await requireProgramAccess(session, "punjab-9th", body.category);
+    if (deniedNew) return deniedNew;
+  }
 
   if (body.action === "publish") {
     await publishAssignment(id);
@@ -66,6 +77,10 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
+  const existing = await getAssignmentById(id);
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const denied = await requireProgramAccess(session, "punjab-9th", existing.category);
+  if (denied) return denied;
   await deleteAssignment(id);
   return NextResponse.json({ ok: true });
 }

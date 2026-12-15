@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getRecordingById, updateRecording, publishRecording, unpublishRecording, deleteRecording } from "@/lib/amnaShamimaRecordings";
 import { createNotification } from "@/lib/notifications";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -10,6 +11,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   if (!session || (session.role !== "founder" && session.role !== "teacher")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const denied = await requireProgramAccess(session, "amna-shamima");
+  if (denied) return denied;
   const { id } = await params;
   const body = await req.json();
 
@@ -53,6 +56,8 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   if (!session || (session.role !== "founder" && session.role !== "teacher")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const denied = await requireProgramAccess(session, "amna-shamima");
+  if (denied) return denied;
   const { id } = await params;
   await deleteRecording(id);
   return NextResponse.json({ ok: true });

@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { getAllQuizzes, getPublishedQuizzesBySubject, createQuiz } from "@/lib/olevel-quiz";
 import { OLEVEL_LECTURE_CATEGORIES, type OLevelLectureCategory } from "@/lib/lectures";
 import { getOLevelSubjectAccess } from "@/lib/olevelAccess";
+import { filterByAccess, requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
@@ -11,7 +12,8 @@ export async function GET(req: NextRequest) {
   const subjectParam = req.nextUrl.searchParams.get("subject");
 
   if ((session.role === "founder" || session.role === "teacher")) {
-    const quizzes = await getAllQuizzes();
+    const all = await getAllQuizzes();
+    const quizzes = await filterByAccess(session, all, () => "o-level", (q) => q.subject);
     return NextResponse.json({ quizzes });
   }
 
@@ -40,6 +42,8 @@ export async function POST(req: NextRequest) {
   if (!title || !subject || !OLEVEL_LECTURE_CATEGORIES.includes(subject)) {
     return NextResponse.json({ error: "subject and title are required" }, { status: 400 });
   }
+  const denied = await requireProgramAccess(session, "o-level", subject);
+  if (denied) return denied;
   const id = await createQuiz(subject, title, description ?? "", session.email);
   return NextResponse.json({ id });
 }

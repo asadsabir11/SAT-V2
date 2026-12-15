@@ -6,6 +6,7 @@ import { createResetToken } from "@/lib/passwordReset";
 import { sendTeacherAccountWelcome } from "@/lib/email";
 import { sql } from "@/lib/db";
 import { isValidEmail } from "@/lib/validators";
+import { replaceTeacherGrants, getTeacherGrants } from "@/lib/teacherAccess";
 
 export async function GET() {
   const session = await getSession();
@@ -13,7 +14,10 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const teachers = await sql`SELECT id, name, email, created_at FROM users WHERE role = 'teacher' ORDER BY created_at DESC`;
-  return NextResponse.json({ teachers });
+  const withAccess = await Promise.all(
+    (teachers as { id: string }[]).map(async (t) => ({ ...t, access: await getTeacherGrants(t.id) }))
+  );
+  return NextResponse.json({ teachers: withAccess });
 }
 
 export async function POST(req: NextRequest) {
@@ -22,7 +26,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { name, email } = await req.json();
+  const { name, email, grants } = await req.json();
   if (!name?.trim() || !email?.trim()) {
     return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
   }
@@ -40,12 +44,13 @@ export async function POST(req: NextRequest) {
   const throwawayPassword = crypto.randomBytes(24).toString("hex");
   await createUser(email.trim(), throwawayPassword, "teacher", name.trim());
   const teacher = await findUserByEmail(email.trim());
+  const access = await replaceTeacherGrants(teacher!.id, grants);
 
   const token = await createResetToken(email.trim());
   const setupUrl = `https://academy.thedigitaltutor.net/reset-password?token=${token}&role=teacher`;
   await sendTeacherAccountWelcome({ email: email.trim(), name: name.trim(), setupUrl }).catch(console.error);
 
-  return NextResponse.json({ teacher });
+  return NextResponse.json({ teacher: { ...teacher, access } });
 }
 
 export async function DELETE(req: NextRequest) {

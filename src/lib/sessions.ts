@@ -1,5 +1,7 @@
 import { sql } from "@/lib/db";
 import type { Program, OLevelLectureCategory } from "@/lib/lectures";
+import { subjectLabelToSlug as punjab9thLabelToSlug } from "@/lib/punjab9thSessions";
+import { subjectLabelToSlug as punjab10thLabelToSlug } from "@/lib/punjab10thSessions";
 
 export type Session = {
   id: string;
@@ -14,6 +16,17 @@ export type Session = {
   created_by: string;
   created_at: string;
 };
+
+/**
+ * This table also holds punjab-9th/10th rows, which store `subject` as a
+ * display label ("Maths") rather than the slug every other program here
+ * uses — teacher-access checks are keyed by slug, so this normalizes.
+ */
+export function sessionSubjectSlug(s: Pick<Session, "program" | "subject">): string | null {
+  if (s.program === "punjab-9th") return (s.subject && punjab9thLabelToSlug(s.subject)) ?? s.subject;
+  if (s.program === "punjab-10th") return (s.subject && punjab10thLabelToSlug(s.subject)) ?? s.subject;
+  return s.subject;
+}
 
 let ready = false;
 async function ensureTable() {
@@ -46,6 +59,12 @@ export async function getActiveSessions(): Promise<Session[]> {
   await ensureTable();
   const rows = await sql`SELECT * FROM live_sessions WHERE is_active = true ORDER BY scheduled_at ASC`;
   return rows as Session[];
+}
+
+export async function getSessionById(id: string): Promise<Session | null> {
+  await ensureTable();
+  const rows = await sql`SELECT * FROM live_sessions WHERE id = ${id}`;
+  return (rows[0] as Session) ?? null;
 }
 
 export async function createSession(data: Omit<Session, "id" | "created_at">): Promise<string> {

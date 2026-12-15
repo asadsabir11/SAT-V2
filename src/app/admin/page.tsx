@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DashboardCard, PageHero } from "@/components/site";
+import type { TeacherProgram, AccessGrant } from "@/lib/programCatalog";
 
 interface Metrics {
   totalLeads: number;
@@ -34,6 +35,8 @@ export default function Admin() {
   const [data, setData] = useState<AdminData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFounder, setIsFounder] = useState(false);
+  const [accessiblePrograms, setAccessiblePrograms] = useState<Set<TeacherProgram>>(new Set());
+  const canSee = (program: TeacherProgram) => isFounder || accessiblePrograms.has(program);
   const [scholarshipStudentCount, setScholarshipStudentCount] = useState<number | null>(null);
   const [punjab9thLeadCount, setPunjab9thLeadCount] = useState<number | null>(null);
   const [punjab10thLeadCount, setPunjab10thLeadCount] = useState<number | null>(null);
@@ -58,7 +61,10 @@ export default function Admin() {
       .finally(() => setLoading(false));
     fetch("/api/auth/me")
       .then((r) => r.json())
-      .then((d) => setIsFounder(d.user?.role === "founder"))
+      .then((d) => {
+        setIsFounder(d.user?.role === "founder");
+        setAccessiblePrograms(new Set((d.access ?? []).map((g: AccessGrant) => g.program)));
+      })
       .catch(() => {});
     fetch("/api/admin/scholarships")
       .then((r) => r.json())
@@ -104,6 +110,7 @@ export default function Admin() {
         <div className="container">
           <div style={{ display: "grid", gap: 20, marginBottom: 32 }}>
             {/* O Level */}
+            {canSee("o-level") && (
             <article className="card" style={{ padding: "22px 24px", borderTop: "4px solid #4338ca" }}>
               <h3 style={{ margin: "0 0 14px", color: "#071b33", fontSize: "1.05rem" }}>📘 O Level</h3>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -159,9 +166,11 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
-                  📚 Homework →
-                </Link>
+                {isFounder && (
+                  <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
+                    📚 Homework →
+                  </Link>
+                )}
                 <Link href="/admin/analytics" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                   📈 Analytics →
                 </Link>
@@ -175,8 +184,10 @@ export default function Admin() {
                 )}
               </div>
             </article>
+            )}
 
             {/* SAT */}
+            {canSee("sat") && (
             <article className="card" style={{ padding: "22px 24px", borderTop: "4px solid #155eef" }}>
               <h3 style={{ margin: "0 0 14px", color: "#071b33", fontSize: "1.05rem" }}>🎓 SAT</h3>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -234,9 +245,11 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
-                  📚 Homework →
-                </Link>
+                {isFounder && (
+                  <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
+                    📚 Homework →
+                  </Link>
+                )}
                 <Link href="/admin/analytics" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                   📈 Analytics →
                 </Link>
@@ -250,8 +263,10 @@ export default function Admin() {
                 )}
               </div>
             </article>
+            )}
 
             {/* 9th Grade */}
+            {canSee("punjab-9th") && (
             <article className="card" style={{ padding: "22px 24px", borderTop: "4px solid #ea580c" }}>
               <h3 style={{ margin: "0 0 14px", color: "#071b33", fontSize: "1.05rem" }}>📗 9th Grade</h3>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -295,8 +310,10 @@ export default function Admin() {
                 )}
               </div>
             </article>
+            )}
 
             {/* 10th Grade — mirrors 9th Grade exactly */}
+            {canSee("punjab-10th") && (
             <article className="card" style={{ padding: "22px 24px", borderTop: "4px solid #b45309" }}>
               <h3 style={{ margin: "0 0 14px", color: "#071b33", fontSize: "1.05rem" }}>📙 10th Grade</h3>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -338,9 +355,11 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
-                  📚 Homework →
-                </Link>
+                {isFounder && (
+                  <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
+                    📚 Homework →
+                  </Link>
+                )}
                 <Link href="/admin/analytics" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                   📈 Analytics →
                 </Link>
@@ -354,8 +373,10 @@ export default function Admin() {
                 )}
               </div>
             </article>
+            )}
 
             {/* Amna Shamima */}
+            {canSee("amna-shamima") && (
             <article className="card" style={{ padding: "22px 24px", borderTop: "4px solid #7c3aed" }}>
               <h3 style={{ margin: "0 0 14px", color: "#071b33", fontSize: "1.05rem" }}>🤖 Amna Shamima</h3>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -386,9 +407,11 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
-                  📚 Homework →
-                </Link>
+                {isFounder && (
+                  <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
+                    📚 Homework →
+                  </Link>
+                )}
                 <Link href="/admin/analytics" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                   📈 Analytics →
                 </Link>
@@ -402,8 +425,10 @@ export default function Admin() {
                 )}
               </div>
             </article>
+            )}
 
             {/* A Level */}
+            {canSee("a-level") && (
             <article className="card" style={{ padding: "22px 24px", borderTop: "4px solid #be123c" }}>
               <h3 style={{ margin: "0 0 14px", color: "#071b33", fontSize: "1.05rem" }}>🎯 A Level</h3>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -447,6 +472,7 @@ export default function Admin() {
                 )}
               </div>
             </article>
+            )}
 
             {/* Fees */}
             {isFounder && (

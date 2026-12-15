@@ -45,6 +45,12 @@ export async function getBankQuestions(): Promise<BankQuestion[]> {
   return rows as BankQuestion[];
 }
 
+export async function getBankQuestionById(id: string): Promise<BankQuestion | null> {
+  await ensureTable();
+  const rows = await sql`SELECT * FROM question_bank WHERE id = ${id}`;
+  return (rows[0] as BankQuestion) ?? null;
+}
+
 export async function addBankQuestion(q: Omit<BankQuestion, "id" | "created_at">): Promise<string> {
   await ensureTable();
   const id = crypto.randomUUID();

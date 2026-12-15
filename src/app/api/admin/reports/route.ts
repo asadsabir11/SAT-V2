@@ -8,6 +8,12 @@ import { sendParentReport, sendOLevelParentReport, sendPunjab9thParentReport, se
 import { findByField } from "@/lib/storage";
 import { generateReportNarrative, generateOLevelReportNarrative, generatePunjab9thReportNarrative, generatePunjab10thReportNarrative, getAITutorUsage } from "@/lib/analytics";
 import { sql, type Row } from "@/lib/db";
+import { filterByAccess, requireProgramAccess, type TeacherProgram } from "@/lib/teacherAccess";
+
+async function programOfReport(report: Row): Promise<TeacherProgram | undefined> {
+  const rows = await sql`SELECT program FROM users WHERE id = ${report.student_id}`;
+  return (rows[0] as { program?: string } | undefined)?.program as TeacherProgram | undefined;
+}
 
 // Shared by the single "send" action and bulk send — looks up the parent
 // link + WhatsApp number, fires the right program's email template, and
@@ -143,6 +149,9 @@ export async function GET(req: NextRequest) {
   const id = params.get("id");
   if (id) {
     const report = await getReportById(id);
+    if (!report) return NextResponse.json({ report: null });
+    const denied = await requireProgramAccess(session, (await programOfReport(report)) as TeacherProgram);
+    if (denied) return denied;
     return NextResponse.json({ report });
   }
 
@@ -155,8 +164,11 @@ export async function GET(req: NextRequest) {
     sql`SELECT id, name, email, program FROM users WHERE role = 'student' ORDER BY name`,
   ]);
 
-  const reports = program ? allReports.filter((r) => r.student_program === program) : allReports;
-  const students = program ? allStudents.filter((s) => s.program === program) : allStudents;
+  const scopedReports = program ? allReports.filter((r) => r.student_program === program) : allReports;
+  const scopedStudents = program ? allStudents.filter((s) => s.program === program) : allStudents;
+
+  const reports = await filterByAccess(session, scopedReports, (r) => r.student_program as TeacherProgram, () => null);
+  const students = await filterByAccess(session, scopedStudents, (s) => s.program as TeacherProgram, () => null);
 
   return NextResponse.json({ reports, students });
 }
@@ -176,6 +188,8 @@ export async function POST(req: NextRequest) {
     const studentRows = await sql`SELECT email, program FROM users WHERE id = ${studentId}`;
     const student = studentRows[0] as { email: string; program: string } | undefined;
     if (!student) return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    const deniedGenerate = await requireProgramAccess(session, student.program as TeacherProgram);
+    if (deniedGenerate) return deniedGenerate;
 
     const metrics = student.program === "o-level"
       ? await buildOLevelReportMetrics(studentId, student.email, Number(weekNo), periodStart, periodEnd)
@@ -193,6 +207,8 @@ export async function POST(req: NextRequest) {
     const { id } = body;
     const report = await getReportById(id);
     if (!report) return NextResponse.json({ error: "Report not found" }, { status: 404 });
+    const deniedNarrative = await requireProgramAccess(session, (await programOfReport(report)) as TeacherProgram);
+    if (deniedNarrative) return deniedNarrative;
 
     const narrativeReportProgram = (report.metrics_json as { program?: string }).program;
     if (narrativeReportProgram === "o-level" || narrativeReportProgram === "punjab-9th" || narrativeReportProgram === "punjab-10th") {
@@ -254,6 +270,10 @@ export async function POST(req: NextRequest) {
   // Update coach note & parent action
   if (body.action === "update") {
     const { id, coachNote, parentAction } = body;
+    const reportToUpdate = await getReportById(id);
+    if (!reportToUpdate) return NextResponse.json({ error: "Report not found" }, { status: 404 });
+    const deniedUpdate = await requireProgramAccess(session, (await programOfReport(reportToUpdate)) as TeacherProgram);
+    if (deniedUpdate) return deniedUpdate;
     await updateReportFields(id, coachNote ?? "", parentAction ?? "");
     await updateReportStatus(id, "approved");
     return NextResponse.json({ ok: true });
@@ -264,6 +284,8 @@ export async function POST(req: NextRequest) {
     const { id } = body;
     const report = await getReportById(id);
     if (!report) return NextResponse.json({ error: "Report not found" }, { status: 404 });
+    const deniedSend = await requireProgramAccess(session, (await programOfReport(report)) as TeacherProgram);
+    if (deniedSend) return deniedSend;
 
     const { emailResult, waLink } = await sendReportToParent(report);
     if (emailResult.ok) {
@@ -292,6 +314,10 @@ export async function POST(req: NextRequest) {
         const student = studentRows[0] as { name: string; email: string; program: string } | undefined;
         if (!student) {
           results.push({ studentId, studentName: "Unknown", status: "failed", reason: "Student not found" });
+          continue;
+        }
+        if (await requireProgramAccess(session, student.program as TeacherProgram)) {
+          results.push({ studentId, studentName: student.name, status: "failed", reason: "No access to this program" });
           continue;
         }
 

@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getAllAssignments, createAssignment } from "@/lib/punjab10thAssignments";
+import { filterByAccess, requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function GET() {
   const session = await getSession();
   if (!session || (session.role !== "founder" && session.role !== "teacher")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const assignments = await getAllAssignments();
+  const all = await getAllAssignments();
+  const assignments = await filterByAccess(session, all, () => "punjab-10th", (a) => a.category);
   return NextResponse.json({ assignments });
 }
 
@@ -23,6 +25,8 @@ export async function POST(req: NextRequest) {
   if (!category) {
     return NextResponse.json({ error: "A valid subject is required" }, { status: 400 });
   }
+  const denied = await requireProgramAccess(session, "punjab-10th", category);
+  if (denied) return denied;
   const id = await createAssignment({
     title: title.trim(),
     description: description?.trim() ?? "",

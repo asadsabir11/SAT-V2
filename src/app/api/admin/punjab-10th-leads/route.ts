@@ -24,9 +24,12 @@ interface Punjab10thLead {
 // no accounts/dashboard yet), so there's no status workflow here, matching
 // how O-Level's own "leads" admin view (as opposed to its full
 // applications table) is view + delete only.
+// Founder-only — matches the dashboard, where the "Registered Students" /
+// leads section (personal contact data for prospects) is hidden entirely
+// from teacher accounts.
 export async function GET() {
   const session = await getSession();
-  if (!session || session.role !== "founder" && session.role !== "teacher") {
+  if (!session || session.role !== "founder") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const leads = await readData<Punjab10thLead>("leads-punjab-10th.json");

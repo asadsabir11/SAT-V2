@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getAllALevelPapers, createALevelPaper } from "@/lib/aLevelPastPapers";
 import { ALEVEL_LECTURE_CATEGORIES, type ALevelLectureCategory } from "@/lib/lectures";
+import { filterByAccess, requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function GET() {
   const session = await getSession();
   if (!session || (session.role !== "founder" && session.role !== "teacher")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const papers = await getAllALevelPapers();
+  const all = await getAllALevelPapers();
+  const papers = await filterByAccess(session, all, () => "a-level", (p) => p.subject);
   return NextResponse.json({ papers });
 }
 
@@ -21,6 +23,8 @@ export async function POST(req: NextRequest) {
   if (!subject || !ALEVEL_LECTURE_CATEGORIES.includes(subject as ALevelLectureCategory) || !title?.trim() || !file_url?.trim()) {
     return NextResponse.json({ error: "Subject, title and file are required" }, { status: 400 });
   }
+  const denied = await requireProgramAccess(session, "a-level", subject);
+  if (denied) return denied;
   const id = await createALevelPaper({
     subject,
     title: title.trim(),

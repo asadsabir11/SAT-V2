@@ -11,6 +11,7 @@ import {
 } from "@/lib/aLevelQuiz";
 import { getALevelSubjectAccess } from "@/lib/aLevelAccess";
 import { createNotification } from "@/lib/notifications";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -23,6 +24,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
   if (!quiz) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   if (session.role === "founder" || session.role === "teacher") {
+    const denied = await requireProgramAccess(session, "a-level", quiz.subject);
+    if (denied) return denied;
     return NextResponse.json({ quiz });
   }
 
@@ -46,6 +49,10 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
+  const existing = await getALevelQuizById(id);
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const denied = await requireProgramAccess(session, "a-level", existing.subject);
+  if (denied) return denied;
   const body = await req.json();
 
   if (body.action === "publish") {
@@ -77,6 +84,10 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
+  const existing = await getALevelQuizById(id);
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const denied = await requireProgramAccess(session, "a-level", existing.subject);
+  if (denied) return denied;
   await deleteALevelQuiz(id);
   return NextResponse.json({ ok: true });
 }

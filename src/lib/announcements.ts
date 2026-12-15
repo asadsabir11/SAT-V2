@@ -39,6 +39,12 @@ export async function getAnnouncements(program?: "sat" | "o-level" | "punjab-9th
   return rows as Announcement[];
 }
 
+export async function getAnnouncementById(id: string): Promise<Announcement | null> {
+  await ensureTable();
+  const rows = await sql`SELECT * FROM announcements WHERE id = ${id}`;
+  return (rows[0] as Announcement | undefined) ?? null;
+}
+
 export async function createAnnouncement(data: { title: string; body: string; created_by: string; program: "sat" | "o-level" | "amna-shamima" | "punjab-9th" | "punjab-10th" | "a-level" }): Promise<string> {
   await ensureTable();
   const id = crypto.randomUUID();

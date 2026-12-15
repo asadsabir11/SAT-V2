@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getAllQAPosts, createQAPost } from "@/lib/amnaShamimaQA";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 function canAccess(session: { role: string; program?: string | null } | null) {
   if (!session) return false;
@@ -10,7 +11,11 @@ function canAccess(session: { role: string; program?: string | null } | null) {
 
 export async function GET() {
   const session = await getSession();
-  if (!canAccess(session)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || !canAccess(session)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (session.role === "founder" || session.role === "teacher") {
+    const denied = await requireProgramAccess(session, "amna-shamima");
+    if (denied) return denied;
+  }
   const posts = await getAllQAPosts();
   return NextResponse.json({ posts });
 }

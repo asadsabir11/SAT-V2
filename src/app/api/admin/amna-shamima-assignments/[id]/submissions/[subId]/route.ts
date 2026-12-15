@@ -3,12 +3,15 @@ import { getSession } from "@/lib/auth";
 import { getAssignmentById, getSubmissionById, gradeSubmission } from "@/lib/amnaShamimaAssignments";
 import { createNotification } from "@/lib/notifications";
 import { sql } from "@/lib/db";
+import { requireProgramAccess } from "@/lib/teacherAccess";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string; subId: string }> }) {
   const session = await getSession();
   if (!session || (session.role !== "founder" && session.role !== "teacher")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const denied = await requireProgramAccess(session, "amna-shamima");
+  if (denied) return denied;
   const { id, subId } = await params;
   const { marks, feedback } = await req.json();
   if (typeof marks !== "number" || marks < 0) {
