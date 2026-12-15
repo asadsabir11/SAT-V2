@@ -60,7 +60,7 @@ export default async function SatFoundingCohort() {
         </section>
       ) : (
         <PageHero
-          eyebrow="SAT Prep · The first 8 weeks"
+          eyebrow="SAT Prep · The first 12 weeks"
           title="An SAT Prep Cohort for Students Who Need a Plan — and People Who Notice When They Drift."
           actions={<CTAButton href="/register?plan=Core">Reserve Your SAT Founding Cohort Seat</CTAButton>}
         >

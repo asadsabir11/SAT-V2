@@ -74,7 +74,7 @@ export default function SampleReport() {
                   <div>
                     <div style={{ fontSize: ".72rem", fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "#5eead4", marginBottom: 6 }}>Weekly Progress Report</div>
                     <h2 style={{ margin: "0 0 4px", fontSize: "1.5rem", fontWeight: 900 }}>Ayesha Khan</h2>
-                    <p style={{ margin: 0, color: "rgba(255,255,255,.6)", fontSize: ".88rem" }}>Week 4 of 8 · Core Plan · Karachi, Pakistan</p>
+                    <p style={{ margin: 0, color: "rgba(255,255,255,.6)", fontSize: ".88rem" }}>Week 4 of 12 · Core Plan · Karachi, Pakistan</p>
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: ".72rem", color: "rgba(255,255,255,.5)", marginBottom: 4 }}>Report period</div>

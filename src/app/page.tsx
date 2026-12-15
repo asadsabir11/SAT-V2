@@ -203,7 +203,7 @@ export default function Home() {
         <div className="container">
           <div className="stat-row">
             <div className="stat-cell"><strong>16+</strong><span>Countries in scope</span></div>
-            <div className="stat-cell"><strong>8-week</strong><span>Structured cohort</span></div>
+            <div className="stat-cell"><strong>12-week</strong><span>Structured cohort</span></div>
             <div className="stat-cell"><strong>200–800</strong><span>Per section, scored diagnostic</span></div>
             <div className="stat-cell"><strong>Free</strong><span>Diagnostic included with sign-up</span></div>
           </div>
@@ -333,8 +333,8 @@ export default function Home() {
       <section className="section band">
         <div className="container grid grid-2" style={{ alignItems: "center", gap: 56 }}>
           <div>
-            <div className="eyebrow" style={{ color: "#5eead4" }}>8-Week Cohort</div>
-            <h2 className="title">8-Week Global SAT® Prep — Core Cohort</h2>
+            <div className="eyebrow" style={{ color: "#5eead4" }}>12-Week Cohort</div>
+            <h2 className="title">12-Week Global SAT® Prep — Core Cohort</h2>
             <p className="lead">
               A small first cohort built around weekly class, AI tutor support, homework, a monthly
               mock, parent reporting, and a regional WhatsApp or Telegram group.
