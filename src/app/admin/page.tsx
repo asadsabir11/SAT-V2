@@ -166,7 +166,7 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                {isFounder && (
+                {(canSee("sat") || canSee("amna-shamima") || canSee("a-level")) && (
                   <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                     📚 Homework →
                   </Link>
@@ -245,7 +245,7 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                {isFounder && (
+                {(canSee("sat") || canSee("amna-shamima") || canSee("a-level")) && (
                   <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                     📚 Homework →
                   </Link>
@@ -355,7 +355,7 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                {isFounder && (
+                {(canSee("sat") || canSee("amna-shamima") || canSee("a-level")) && (
                   <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                     📚 Homework →
                   </Link>
@@ -407,7 +407,7 @@ export default function Admin() {
                     👨‍🏫 Teacher accounts →
                   </Link>
                 )}
-                {isFounder && (
+                {(canSee("sat") || canSee("amna-shamima") || canSee("a-level")) && (
                   <Link href="/admin/homework" className="btn" style={{ minHeight: 40, padding: "0 20px", fontSize: ".88rem", border: "2px solid #7c3aed", background: "#f5f3ff", color: "#7c3aed" }}>
                     📚 Homework →
                   </Link>

@@ -36,6 +36,10 @@ export async function ensureParentTables() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `;
+  // Predates multi-program support — every existing row was created back
+  // when this tracker only served SAT students, so that's the safe default
+  // for rows written before this column existed.
+  await sql`ALTER TABLE assignments ADD COLUMN IF NOT EXISTS program TEXT NOT NULL DEFAULT 'sat'`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS homework_submissions (
@@ -157,21 +161,34 @@ export async function deleteParentsForStudent(studentId: string): Promise<void> 
 
 // ─── Assignments & Homework ───────────────────────────────────────────────────
 
-export async function createAssignment(weekNo: number, title: string, dueAt?: string) {
+// This flat weekly tracker only ever surfaces on the parent dashboard for
+// students whose program isn't O-Level/Punjab-9th/10th (see /api/parent/me,
+// which hardcodes homework: [] for those three) — so these are the only
+// programs it makes sense to scope it to.
+export type HomeworkProgram = "sat" | "amna-shamima" | "a-level";
+export const HOMEWORK_PROGRAMS: HomeworkProgram[] = ["sat", "amna-shamima", "a-level"];
+
+export async function createAssignment(weekNo: number, title: string, program: HomeworkProgram, dueAt?: string) {
   await ensureParentTables();
   const id = crypto.randomUUID();
   await sql`
-    INSERT INTO assignments (id, week_no, title, due_at)
-    VALUES (${id}, ${weekNo}, ${title}, ${dueAt ?? null})
+    INSERT INTO assignments (id, week_no, title, due_at, program)
+    VALUES (${id}, ${weekNo}, ${title}, ${dueAt ?? null}, ${program})
   `;
   return id;
 }
 
-export async function listAssignments(weekNo?: number) {
+export async function getAssignmentById(id: string) {
+  await ensureParentTables();
+  const rows = await sql`SELECT * FROM assignments WHERE id = ${id}`;
+  return rows[0] ?? null;
+}
+
+export async function listAssignments(program: HomeworkProgram, weekNo?: number) {
   await ensureParentTables();
   const rows = weekNo !== undefined
-    ? await sql`SELECT * FROM assignments WHERE week_no = ${weekNo} ORDER BY created_at`
-    : await sql`SELECT * FROM assignments ORDER BY week_no DESC, created_at DESC`;
+    ? await sql`SELECT * FROM assignments WHERE program = ${program} AND week_no = ${weekNo} ORDER BY created_at`
+    : await sql`SELECT * FROM assignments WHERE program = ${program} ORDER BY week_no DESC, created_at DESC`;
   return rows;
 }
 
@@ -190,7 +207,7 @@ export async function upsertHomework(studentId: string, assignmentId: string, st
   `;
 }
 
-export async function getHomeworkForStudent(studentId: string, weekNo?: number) {
+export async function getHomeworkForStudent(studentId: string, program: HomeworkProgram, weekNo?: number) {
   await ensureParentTables();
   const rows = weekNo !== undefined
     ? await sql`
@@ -198,7 +215,7 @@ export async function getHomeworkForStudent(studentId: string, weekNo?: number) 
                COALESCE(hs.status, 'assigned') AS status
         FROM assignments a
         LEFT JOIN homework_submissions hs ON hs.assignment_id = a.id AND hs.student_id = ${studentId}
-        WHERE a.week_no = ${weekNo}
+        WHERE a.program = ${program} AND a.week_no = ${weekNo}
         ORDER BY a.created_at
       `
     : await sql`
@@ -206,12 +223,13 @@ export async function getHomeworkForStudent(studentId: string, weekNo?: number) 
                COALESCE(hs.status, 'assigned') AS status
         FROM assignments a
         LEFT JOIN homework_submissions hs ON hs.assignment_id = a.id AND hs.student_id = ${studentId}
+        WHERE a.program = ${program}
         ORDER BY a.week_no DESC, a.created_at
       `;
   return rows;
 }
 
-export async function getAllStudentsHomework(weekNo: number) {
+export async function getAllStudentsHomework(weekNo: number, program: HomeworkProgram) {
   await ensureParentTables();
   const rows = await sql`
     SELECT
@@ -221,7 +239,7 @@ export async function getAllStudentsHomework(weekNo: number) {
     FROM users u
     CROSS JOIN assignments a
     LEFT JOIN homework_submissions hs ON hs.assignment_id = a.id AND hs.student_id = u.id
-    WHERE u.role = 'student' AND a.week_no = ${weekNo}
+    WHERE u.role = 'student' AND u.program = ${program} AND a.program = ${program} AND a.week_no = ${weekNo}
     ORDER BY u.name, a.created_at
   `;
   return rows;

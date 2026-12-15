@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { getStudentForParent, getReportForStudent, listReportsForStudent, getHomeworkForStudent, getAttendanceForStudent } from "@/lib/parent-system";
+import { getStudentForParent, getReportForStudent, listReportsForStudent, getHomeworkForStudent, getAttendanceForStudent, HOMEWORK_PROGRAMS, type HomeworkProgram } from "@/lib/parent-system";
 import { getAssessmentHistory } from "@/lib/analytics";
 import { getSubjectPerformanceForStudent, getRecentAttemptsForStudent } from "@/lib/olevel-quiz";
 import { getPunjab9thSubjectPerformanceForStudent, getPunjab9thRecentAttemptsForStudent } from "@/lib/punjab9thQuiz";
@@ -62,10 +62,13 @@ export async function GET() {
     return NextResponse.json({ student, latestReport, reports, homework: [], attendance, subjects, recentAttempts });
   }
 
+  const homeworkProgram = (student as { program: string }).program;
   const [latestReport, reports, homework, attendance, scoreHistory] = await Promise.all([
     getReportForStudent(studentId),
     listReportsForStudent(studentId),
-    getHomeworkForStudent(studentId),
+    HOMEWORK_PROGRAMS.includes(homeworkProgram as HomeworkProgram)
+      ? getHomeworkForStudent(studentId, homeworkProgram as HomeworkProgram)
+      : Promise.resolve([]),
     getAttendanceForStudent(studentId),
     getAssessmentHistory(studentId),
   ]);

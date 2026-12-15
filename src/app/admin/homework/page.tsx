@@ -1,12 +1,22 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import type { AccessGrant } from "@/lib/programCatalog";
 
 interface Assignment { id: string; week_no: number; title: string; due_at: string | null; }
 interface Student    { id: string; name: string; }
 interface Submission { student_id: string; assignment_id: string; status: string; }
 
+const HOMEWORK_PROGRAMS = [
+  { value: "sat", label: "SAT" },
+  { value: "amna-shamima", label: "Amna Shamima" },
+  { value: "a-level", label: "A Level" },
+] as const;
+type HomeworkProgram = (typeof HOMEWORK_PROGRAMS)[number]["value"];
+
 export default function AdminHomework() {
+  const [allowedPrograms, setAllowedPrograms] = useState<HomeworkProgram[]>([]);
+  const [program, setProgram]       = useState<HomeworkProgram | null>(null);
   const [week, setWeek]             = useState(1);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [students, setStudents]     = useState<Student[]>([]);
@@ -16,24 +26,38 @@ export default function AdminHomework() {
   const [newDue, setNewDue]         = useState("");
   const [saving, setSaving]         = useState(false);
 
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then(r => r.json())
+      .then(d => {
+        const isFounder = d.user?.role === "founder";
+        const grantedPrograms = new Set((d.access ?? []).map((g: AccessGrant) => g.program));
+        const allowed = HOMEWORK_PROGRAMS.map(p => p.value).filter(p => isFounder || grantedPrograms.has(p));
+        setAllowedPrograms(allowed);
+        setProgram(allowed[0] ?? null);
+      })
+      .catch(() => {});
+  }, []);
+
   const load = useCallback(async () => {
+    if (!program) return;
     setLoading(true);
-    const d = await fetch(`/api/admin/homework?week=${week}`).then(r => r.json());
+    const d = await fetch(`/api/admin/homework?program=${program}&week=${week}`).then(r => r.json());
     setAssignments(d.assignments ?? []);
     setStudents(d.students ?? []);
     setSubmissions(d.submissions ?? []);
     setLoading(false);
-  }, [week]);
+  }, [program, week]);
 
   useEffect(() => { load(); }, [load]);
 
   async function addAssignment() {
-    if (!newTitle.trim()) return;
+    if (!newTitle.trim() || !program) return;
     setSaving(true);
     await fetch("/api/admin/homework", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "create", weekNo: week, title: newTitle.trim(), dueAt: newDue || undefined }),
+      body: JSON.stringify({ action: "create", weekNo: week, title: newTitle.trim(), dueAt: newDue || undefined, program }),
     });
     setNewTitle(""); setNewDue("");
     await load();
@@ -79,6 +103,10 @@ export default function AdminHomework() {
           <p style={{ color: "#6b7c93", fontSize: ".88rem", margin: 0 }}>Create assignments and track completion per student.</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <label style={{ fontWeight: 700, fontSize: ".88rem", color: "#344054" }}>Program:</label>
+          <select value={program ?? ""} onChange={e => setProgram(e.target.value as HomeworkProgram)} style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid #d0dcea", fontWeight: 700 }}>
+            {allowedPrograms.map(p => <option key={p} value={p}>{HOMEWORK_PROGRAMS.find(h => h.value === p)!.label}</option>)}
+          </select>
           <label style={{ fontWeight: 700, fontSize: ".88rem", color: "#344054" }}>Week:</label>
           <select value={week} onChange={e => setWeek(Number(e.target.value))} style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid #d0dcea", fontWeight: 700 }}>
             {Array.from({ length: 12 }, (_, i) => i + 1).map(w => <option key={w} value={w}>Week {w}</option>)}
@@ -86,6 +114,13 @@ export default function AdminHomework() {
         </div>
       </div>
 
+      {!program ? (
+        <div className="card" style={{ textAlign: "center", padding: 40, color: "#6b7c93" }}>
+          <p style={{ fontWeight: 700 }}>No access to any program that uses Homework.</p>
+          <p style={{ fontSize: ".88rem" }}>Homework is only used for SAT, Amna Shamima, and A Level right now.</p>
+        </div>
+      ) : (
+      <>
       {/* Add assignment */}
       <div className="card" style={{ marginBottom: 24 }}>
         <h3 style={{ margin: "0 0 14px", fontSize: ".95rem", color: "#071b33" }}>Add assignment — Week {week}</h3>
@@ -146,6 +181,8 @@ export default function AdminHomework() {
             </tbody>
           </table>
         </div>
+      )}
+      </>
       )}
     </div></section>
   );
