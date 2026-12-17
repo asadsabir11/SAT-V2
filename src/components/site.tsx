@@ -187,7 +187,7 @@ export function Header() {
                 Register Now →
               </Link>
             ) : (
-              <Link href="/register?plan=Core" className="btn btn-primary" style={{minHeight:40,padding:"0 18px",fontSize:".88rem",marginLeft:4}}>
+              <Link href="/join" className="btn btn-primary" style={{minHeight:40,padding:"0 18px",fontSize:".88rem",marginLeft:4}}>
                 Join cohort →
               </Link>
             )

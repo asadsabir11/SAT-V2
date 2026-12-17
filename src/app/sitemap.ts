@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // content so it stays crawlable, just at a low priority; /login is
     // excluded entirely (it also carries noindex — see src/app/login/page.tsx).
     { url: `${BASE}/register`, priority: 0.3 },
+    { url: `${BASE}/join`, priority: 0.5 },
     { url: `${BASE}/parent-webinar`, priority: 0.8 },
     { url: `${BASE}/scholarship`, priority: 0.7 },
     { url: `${BASE}/sample-report`, priority: 0.6 },
