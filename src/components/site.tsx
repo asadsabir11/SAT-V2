@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-const PUBLIC_NAV = [["O Level", "/o-level"], ["A Level", "/a-level"], ["9th Class", "/punjab-board-9th-class"], ["10th Class", "/punjab-board-10th-class"], ["SAT Prep", "/founder-cohort"], ["Scholarships", "/scholarship"], ["Books", "/books"], ["Our Teaching Approach", "/our-teaching-approach"], ["For Parents", "/parent-webinar"]] as const;
+const PUBLIC_NAV = [["O Level", "/o-level"], ["A Level", "/a-level"], ["9th Class", "/punjab-board-9th-class"], ["10th Class", "/punjab-board-10th-class"], ["SAT Prep", "/founder-cohort"], ["Scholarships", "/scholarship"], ["Books", "/books"], ["Teacher Approach", "/our-teaching-approach"], ["For Parents", "/parent-webinar"]] as const;
 
 type AuthUser = { name: string; role: "student" | "founder" | "parent" | "teacher"; program?: "sat" | "o-level" | "punjab-9th" | "punjab-10th" | "amna-shamima" | "a-level" } | null;
 
