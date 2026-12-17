@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CTAButton, FAQAccordion } from "@/components/site";
 import { ALevelRegistrationForm } from "@/components/ALevelRegistrationForm";
 import { getSession } from "@/lib/auth";
@@ -204,6 +205,9 @@ export default async function ALevelPage() {
             <a href={WHATSAPP_HERO_LINK} target="_blank" rel="noreferrer" className="btn btn-ghost">Ask a Question on WhatsApp</a>
           </div>
           <p style={{ marginTop: 16, color: "rgba(255,255,255,.6)", fontSize: ".85rem" }}>WhatsApp: +92 331 666 3291</p>
+          <p style={{ marginTop: 8, color: "rgba(255,255,255,.6)", fontSize: ".85rem" }}>
+            <Link href="/a-level/computer-science-book-vol-1" style={{ color: "#fda4af", fontWeight: 700 }}>Also available: our 9618 exam workbooks (Vol 1 &amp; 2) →</Link>
+          </p>
         </div>
       </section>
 

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-const PUBLIC_NAV = [["O Level", "/o-level"], ["A Level", "/a-level"], ["9th Class", "/punjab-board-9th-class"], ["10th Class", "/punjab-board-10th-class"], ["SAT Prep", "/founder-cohort"], ["Scholarships", "/scholarship"], ["Our Teaching Approach", "/our-teaching-approach"], ["For Parents", "/parent-webinar"]] as const;
+const PUBLIC_NAV = [["O Level", "/o-level"], ["A Level", "/a-level"], ["9th Class", "/punjab-board-9th-class"], ["10th Class", "/punjab-board-10th-class"], ["SAT Prep", "/founder-cohort"], ["Scholarships", "/scholarship"], ["Books", "/books"], ["Our Teaching Approach", "/our-teaching-approach"], ["For Parents", "/parent-webinar"]] as const;
 
 type AuthUser = { name: string; role: "student" | "founder" | "parent" | "teacher"; program?: "sat" | "o-level" | "punjab-9th" | "punjab-10th" | "amna-shamima" | "a-level" } | null;
 
@@ -134,7 +134,7 @@ function AuthBadge({ onUser }: { onUser?: (u: AuthUser) => void }) {
     </div>
   );
 }
-const FOOTER_EXPLORE=[["Home","/"],["SAT Prep","/founder-cohort"],["9th Class (Punjab Board)","/punjab-board-9th-class"],["10th Class (Punjab Board)","/punjab-board-10th-class"],["Scholarships","/scholarship"],["Our Teaching Approach","/our-teaching-approach"],["Guides for Parents","/guides"],["Careers","/careers"],["Login","/login"],["For Parents","/parent-webinar"],["Contact Us","/contact"],["Privacy Policy","/privacy"],["Terms of Service","/terms"]] as const;
+const FOOTER_EXPLORE=[["Home","/"],["SAT Prep","/founder-cohort"],["9th Class (Punjab Board)","/punjab-board-9th-class"],["10th Class (Punjab Board)","/punjab-board-10th-class"],["Scholarships","/scholarship"],["Our Books","/books"],["Our Teaching Approach","/our-teaching-approach"],["Guides for Parents","/guides"],["Careers","/careers"],["Login","/login"],["For Parents","/parent-webinar"],["Contact Us","/contact"],["Privacy Policy","/privacy"],["Terms of Service","/terms"]] as const;
 const FOOTER_MARKETS=["Pakistan","Bangladesh","Nigeria","Indonesia","Malaysia","S. Korea","Haiti"];
 
 export function Header() {

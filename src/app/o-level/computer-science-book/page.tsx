@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookPurchaseLink } from "@/components/BookPurchaseLink";
+import { WhatsAppOrderLink } from "@/components/WhatsAppOrderLink";
 import { TrackViewContent } from "../TrackViewContent";
 
 const BASE_URL = "https://academy.thedigitaltutor.net";
@@ -77,21 +78,20 @@ export default function ComputerScienceWorkbookPage() {
           </div>
           <div>
             <div className="card" style={{ marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "6px 0", borderBottom: "1px solid #f0f4f8" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "6px 0" }}>
                 <span style={{ color: "var(--muted)" }}>Paperback</span>
                 <strong style={{ color: "var(--navy)" }}>PKR 3,000</strong>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "6px 0" }}>
-                <span style={{ color: "var(--muted)" }}>Ebook</span>
-                <strong style={{ color: "var(--navy)" }}>PKR 1,500</strong>
-              </div>
             </div>
-            <BookPurchaseLink baseUrl={BOOK_URL} title="O Level CS Workbook" className="btn btn-primary" >
-              Buy the Workbook →
-            </BookPurchaseLink>
+            <WhatsAppOrderLink title="O Level Computer Science Workbook" price={3000} className="btn btn-primary">
+              Order on WhatsApp →
+            </WhatsAppOrderLink>
             <p style={{ marginTop: 12, color: "var(--muted)", fontSize: ".8rem", lineHeight: 1.6 }}>
-              Checkout and delivery are handled by PaperCraft Publishers — you&apos;ll select paperback or ebook
-              on their page, and purchases are not processed on this site.
+              Message us on WhatsApp to order — we&apos;ll confirm payment details and delivery with you directly.
+              Also available as a paperback or ebook via{" "}
+              <BookPurchaseLink baseUrl={BOOK_URL} title="O Level CS Workbook">
+                <span style={{ color: "var(--blue)", fontWeight: 700 }}>PaperCraft Publishers →</span>
+              </BookPurchaseLink>.
             </p>
           </div>
         </div>
