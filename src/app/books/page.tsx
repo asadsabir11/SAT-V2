@@ -23,7 +23,7 @@ const BOOKS = [
   {
     title: "O Level Computer Science Workbook",
     examCode: "Cambridge O Level 2210",
-    cover: "/o-level-cs-workbook-cover.jpeg",
+    cover: "/o-level-cs-workbook-cover.png",
     blurb: "All 10 chapters of the O Level Computer Science 2210 syllabus, Paper 1 and Paper 2, with worked examples and QR-linked video lessons.",
     href: "/o-level/computer-science-book",
   },

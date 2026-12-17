@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: `${BASE_URL}/o-level/computer-science-book`,
     type: "website",
-    images: ["/o-level-cs-workbook-cover.jpeg"],
+    images: ["/o-level-cs-workbook-cover.png"],
   },
 };
 
@@ -70,7 +70,7 @@ export default function ComputerScienceWorkbookPage() {
           >
             <BookPurchaseLink baseUrl={BOOK_URL} title="O Level CS Workbook cover">
               <img
-                src="/o-level-cs-workbook-cover.jpeg"
+                src="/o-level-cs-workbook-cover.png"
                 alt="Cover of Ibrahim Malick's O Level Computer Science Interactive Exam Workbook for Cambridge 2210."
                 style={{ maxWidth: "100%", maxHeight: 360, borderRadius: 8, boxShadow: "0 8px 24px rgba(7,27,51,.15)", display: "block", cursor: "pointer" }}
               />
