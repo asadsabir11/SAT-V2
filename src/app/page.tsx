@@ -483,6 +483,22 @@ export default function Home() {
           <FAQAccordion items={faqs} />
         </div>
       </section>
+
+      {/* 12 — Teaching approach */}
+      <section className="section soft">
+        <div className="container" style={{ maxWidth: 780 }}>
+          <div className="card" style={{ textAlign: "center", padding: "40px 32px" }}>
+            <div className="eyebrow" style={{ justifyContent: "center" }}>How we teach</div>
+            <h2 className="title" style={{ marginTop: 8 }}>Curious how we teach?</h2>
+            <p className="lead" style={{ marginTop: 8 }}>
+              From understanding to independent performance — see the teaching philosophy behind every class.
+            </p>
+            <Link href="/our-teaching-approach" className="btn btn-primary" style={{ marginTop: 20 }}>
+              Our Teaching Approach →
+            </Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
