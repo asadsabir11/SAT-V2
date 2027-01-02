@@ -1,5 +1,14 @@
-/** Original, introductory diagnostic items. These are not Cambridge past-paper questions. */
-export const DIAGNOSTIC_VERSION = "2027-01-v1";
+/** Original diagnostic items, not Cambridge past-paper questions. */
+import { EXTENSIONS, type ExtensionItem } from "./olevelDiagnosticStretch";
+export const DIAGNOSTIC_VERSION = "2027-01-v2";
+export const LEGACY_VERSION = "2027-01-v1";
+export const TIERS = ["Foundation","Application","Challenge"] as const;
+type Tier = typeof TIERS[number];
+type TieredItem = [...Item, Tier];
+const WRITING_TASKS: Record<string,{prompt:string;criteria:string[]}> = {
+ "english-language":{prompt:"Your school is considering replacing one weekly lesson with independent study. Write a balanced letter to the headteacher explaining potential advantages, one concern, and your recommendation. Aim for 120–180 words.",criteria:["Task fulfilment: address all three required points and intended audience.","Organisation: use a clear opening, connected paragraphs and a reasoned conclusion.","Language: use precise vocabulary and a range of accurate sentence structures.","Accuracy: spelling, punctuation and grammar."]},
+ "urdu":{prompt:"آپ کے اسکول میں ہر ہفتے ایک مطالعے کا گھنٹہ مقرر کرنے کی تجویز ہے۔ پرنسپل کو ۱۲۰ تا ۱۸۰ الفاظ میں خط لکھیں۔ اس کے فائدے، ایک ممکنہ مسئلہ اور اپنی عملی تجویز بیان کریں۔",criteria:["موضوع کے تمام مطلوبہ نکات اور مخاطب کا لحاظ۔","خیالات کی ترتیب، ربط اور نتیجہ۔","موزوں ذخیرۂ الفاظ اور جملوں کی ساخت۔","درست املا، قواعد اور علاماتِ وقف۔"]}
+};
 type Item = [topic: string, prompt: string, choices: [string,string,string,string], correct: number, explanation: string];
 type Bank = {name: string; code: string; topics: Record<string,string>; items: Item[]};
 const BANKS: Record<string, Bank> = {
@@ -156,40 +165,75 @@ const BANKS: Record<string, Bank> = {
 ["Ecology and practical skills","In an investigation of light intensity and photosynthesis, which factor should be kept constant?",["Light intensity","Number of bubbles counted","Measured rate of photosynthesis","Temperature"],3,"Temperature can affect enzyme activity and must be controlled to isolate light intensity."]
 ]}
 };
-// Stable, subject-specific choice permutation prevents a predictable answer-letter pattern.
-// The same ordering is applied by the question and marking endpoints.
+// Stable, subject-specific choice permutation; old in-progress tests retain their original items.
+function shuffleItem(item:Item,subjectId:string,i:number):Item {
+  const [topic,prompt,choices,key,explanation]=item;
+  let seed=2166136261;
+  for(const c of subjectId+":"+String(i+1)) seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
+  const order=[0,1,2,3];
+  for(let j=3;j>0;j--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const k=(seed>>>16)%(j+1);[order[j],order[k]]=[order[k],order[j]];}
+  return [topic,prompt,order.map(j=>choices[j]) as Item[2],order.indexOf(key),explanation];
+}
+const V2_BANKS: Record<string,TieredItem[]> = {};
 for (const [subjectId, bank] of Object.entries(BANKS)) {
-  bank.items = bank.items.map(([topic,prompt,choices,key,explanation], i) => {
-    let seed=2166136261;
-    for (const c of subjectId+":"+String(i+1)) seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
-    const order=[0,1,2,3];
-    for(let j=3;j>0;j--) {
-      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-      const k=(seed>>>16)%(j+1);
-      [order[j],order[k]]=[order[k],order[j]];
-    }
-    return [topic,prompt,order.map(j=>choices[j]) as Item[2],order.indexOf(key),explanation];
-  });
+ const topics=Object.keys(bank.topics);
+ const ext=EXTENSIONS[subjectId];
+ if(!ext || ext.application.length!==7 || ext.challenge.length!==8) throw Error("Invalid diagnostic bank");
+ const toItem=([topic,prompt,correct,distractors,explanation]:ExtensionItem):Item=>[topics[topic],prompt,[correct,...distractors],0,explanation];
+ const foundation=[0,1,3,6,9].map(i=>bank.items[i]);
+ const ordered:TieredItem[]=[
+  ...foundation.map((item):TieredItem=>[...item,"Foundation"]),
+  ...ext.application.map((item):TieredItem=>[...toItem(item),"Application"]),
+  ...ext.challenge.map((item):TieredItem=>[...toItem(item),"Challenge"])
+ ];
+ V2_BANKS[subjectId]=ordered.map(([topic,prompt,choices,key,explanation,tier],i)=>[...shuffleItem([topic,prompt,choices,key,explanation],subjectId+":v2",i),tier]);
+ bank.items=bank.items.map((item,i)=>shuffleItem(item,subjectId,i));
 }
 type AnswerMap = Record<string,number>;
-export const SUBJECTS = Object.entries(BANKS).map(([id,b])=>({id,name:b.name,code:b.code,count:b.items.length}));
-export function getBank(id: string) {return Object.hasOwn(BANKS,id)?BANKS[id]:undefined;}
-export function getQuestions(id: string) {
- const b=getBank(id);if(!b)return null;
- return {version:DIAGNOSTIC_VERSION,subject:{id,name:b.name,code:b.code},questions:b.items.map(([topic,prompt,choices],i)=>({id:String(i+1),topic,prompt,choices}))};
+export type DifficultyBreakdown={tier:Tier;correct:number;total:number;answered:number};
+export const READINESS_RULES="Internal guide (20 marks): A* ≥18 with 5/5 Foundation, ≥6/7 Application and ≥7/8 Challenge; A ≥16 with ≥4 Foundation, ≥5 Application, ≥5 Challenge; B ≥14 with ≥3 Foundation, ≥4 Application, ≥3 Challenge; C ≥12; D ≥10; E ≥8; below 8: U-range. Fewer than 18 attempted: insufficient evidence. These are Academy screening rules, not Cambridge thresholds.";
+export type GradeBand="A*"|"A"|"B"|"C"|"D"|"E"|"U";
+export function readiness(correct:number,answered:number,tiers:DifficultyBreakdown[]):GradeBand|null{
+ if(answered<18 || tiers.length!==3)return null;
+ const [f,a,c]=TIERS.map(t=>tiers.find(x=>x.tier===t)?.correct??0);
+ if(correct>=18&&f===5&&a>=6&&c>=7)return "A*";
+ if(correct>=16&&f>=4&&a>=5&&c>=5)return "A";
+ if(correct>=14&&f>=3&&a>=4&&c>=3)return "B";
+ if(correct>=12)return "C";
+ if(correct>=10)return "D";
+ if(correct>=8)return "E";
+ return "U";
 }
-export function scoreDiagnostic(id:string,answers: AnswerMap) {
- const bank=getBank(id); if(!bank)return null;
- const review=bank.items.map(([topic,prompt,choices,key,explanation],i)=>{
-   const questionId=String(i+1), selected=answers[questionId] ?? null;
-   return {id:questionId,topic,prompt,choices,selected,correct:key,explanation,mark:Number(selected===key)};
+export const SUBJECTS=Object.entries(BANKS).map(([id,b])=>({id,name:b.name,code:b.code,count:V2_BANKS[id].length}));
+export function getBank(id:string){return Object.hasOwn(BANKS,id)?BANKS[id]:undefined;}
+function itemsFor(id:string,version:string){
+ const bank=getBank(id);if(!bank)return null;
+ if(version===LEGACY_VERSION)return bank.items.map((item):TieredItem=>[...item,"Foundation"]);
+ if(version===DIAGNOSTIC_VERSION)return V2_BANKS[id];
+ return null;
+}
+export function getQuestions(id:string,version=DIAGNOSTIC_VERSION){
+ const b=getBank(id),items=itemsFor(id,version);if(!b||!items)return null;
+ const questions=items.map(([topic,prompt,choices,,,tier],i)=>({id:String(i+1),topic,prompt,choices,tier}));
+ return {version,subject:{id,name:b.name,code:b.code},questions};
+}
+export function scoreDiagnostic(id:string,answers:AnswerMap,version=DIAGNOSTIC_VERSION){
+ const bank=getBank(id),items=itemsFor(id,version);if(!bank||!items)return null;
+ const review=items.map(([topic,prompt,choices,key,explanation,tier],i)=>{
+  const questionId=String(i+1),selected=answers[questionId]??null;
+  return {id:questionId,topic,prompt,choices,selected,correct:key,explanation,mark:Number(selected===key),tier};
  });
  const topics=Object.entries(bank.topics).map(([topic,recommendation])=>{
-   const items=review.filter(r=>r.topic===topic),correct=items.reduce((a,r)=>a+r.mark,0),answered=items.filter(r=>r.selected!==null).length;
-   return {topic,recommendation,correct,total:items.length,answered};
+  const items=review.filter(r=>r.topic===topic),correct=items.reduce((a,r)=>a+r.mark,0),answered=items.filter(r=>r.selected!==null).length;
+  return {topic,recommendation,correct,total:items.length,answered};
  });
  const correct=review.reduce((s,r)=>s+r.mark,0),answered=review.filter(r=>r.selected!==null).length;
- return {version:DIAGNOSTIC_VERSION,subject:{id,name:bank.name,code:bank.code},correct,total:review.length,answered,percentage:Math.round(correct*100/review.length),topics,review};
+ const tiers:DifficultyBreakdown[]=version===DIAGNOSTIC_VERSION?TIERS.map(tier=>{
+  const items=review.filter(r=>r.tier===tier);
+  return {tier,total:items.length,correct:items.reduce((a,r)=>a+r.mark,0),answered:items.filter(r=>r.selected!==null).length};
+ }):[];
+ const gradeBand=version===DIAGNOSTIC_VERSION?readiness(correct,answered,tiers):null;
+ return {version,subject:{id,name:bank.name,code:bank.code},correct,total:review.length,answered,percentage:Math.round(correct*100/review.length),topics,tiers,gradeBand,readinessRules:version===DIAGNOSTIC_VERSION?READINESS_RULES:null,writingTask:version===DIAGNOSTIC_VERSION&&Object.hasOwn(WRITING_TASKS,id)?WRITING_TASKS[id]:null,review};
 }
 export type Questions=NonNullable<ReturnType<typeof getQuestions>>;
 export type DiagnosticReport=NonNullable<ReturnType<typeof scoreDiagnostic>>;
