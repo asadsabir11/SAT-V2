@@ -3,11 +3,11 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { CTAButton, FAQAccordion } from "@/components/site";
 import { OLevelRegistrationForm } from "@/components/forms";
-import { InstructorProfile } from "@/components/academy/InstructorProfile";
+import { FacultySection } from "@/components/academy/FacultySection";
 import { AcademyPricingTable } from "@/components/academy/AcademyPricingTable";
 import { LearningJourney } from "@/components/academy/LearningJourney";
 import { TrackViewContent } from "./TrackViewContent";
-import { getInstructor, getCohortForSubject, getSubject, marginalPriceForNextSubject } from "@/lib/academy/data";
+import { getCohortForSubject, getSubject, marginalPriceForNextSubject } from "@/lib/academy/data";
 import { getIntroLecture } from "@/lib/lectures";
 import { getSession } from "@/lib/auth";
 import { getOLevelAccessMap } from "@/lib/olevelAccess";
@@ -17,6 +17,7 @@ import { WorkbookDownloadLink } from "@/components/WorkbookDownloadLink";
 import { getWorkbookPageForTitle } from "@/lib/guides/workbooks";
 
 const BASE_URL = "https://academy.thedigitaltutor.net";
+const DIAGNOSTIC_URL = "https://scheduler.zoom.us/ibrahim-malick/o-a-level-diagnostic";
 
 // Fetches intro-lecture data from the DB per request — previously implicit
 // via the searchParams prop, which forced this dynamically without it.
@@ -24,11 +25,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Online O Level Tuition in Pakistan",
-  description: "Live online Cambridge O Level and IGCSE classes in English, Mathematics and Computer Science, with office hours, past-paper practice and parent reports.",
+  description: "Live online Cambridge O Level and IGCSE tuition in eight subjects, with weekly parent reports and scholarships up to 100%.",
   alternates: { canonical: `${BASE_URL}/o-level` },
   openGraph: {
-    title: "Enroll Anytime — O Level Classes Open",
-    description: "Live online English, Mathematics and Computer Science tuition with founder-led classes, office hours and parent progress reporting.",
+    title: "January 11 — O Level Cohort",
+    description: "Eight Cambridge O Level subjects, specialist teachers, weekly parent reports and scholarship opportunities.",
     url: `${BASE_URL}/o-level`,
     type: "website",
     // Declaring an openGraph block here overrides the root layout's, which
@@ -39,43 +40,43 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     images: ["/opengraph-image"],
-    title: "Enroll Anytime — O Level Classes Open",
-    description: "Live online English, Mathematics and Computer Science tuition with founder-led classes, office hours and parent progress reporting.",
+    title: "January 11 — O Level Cohort",
+    description: "Eight Cambridge O Level subjects, specialist teachers, weekly parent reports and scholarship opportunities.",
   },
 };
 
 const BENEFITS = [
-  { title: "Live Founder-Led Classes", icon: "🎓", description: "Students receive live instruction, explanation and opportunities to ask questions." },
+  { title: "Live Specialist-Led Classes", icon: "🎓", description: "Students receive live instruction, explanation and opportunities to ask questions." },
   { title: "Weekly Office Hours", icon: "🚪", description: "Students can get help between classes instead of remaining stuck until the next lesson." },
   { title: "Past-Paper and Exam Practice", icon: "📝", description: "Students work through exam-style questions, writing tasks and timed practice." },
   { title: "Between-Class Study Support", icon: "🤖", description: "Students receive structured homework, revision guidance and supervised AI-assisted explanations." },
-  { title: "Parent Progress Reports", icon: "📊", description: "Parents receive visibility into attendance, homework, strengths, weaknesses and recommended next steps." },
+  { title: "Weekly Parent Progress Reports", icon: "📊", description: "Every week, parents receive visibility into attendance, homework, strengths, weaknesses and recommended next steps." },
 ];
 
 const TRUST_POINTS = [
-  "Live founder-led classes",
+  "Live subject-specialist classes",
   "Open weekly office hours",
-  "Monthly parent progress reports",
+  "Weekly parent progress reports",
   "Original and properly licensed learning resources",
   "No grade guarantee",
 ];
 
 const FAQ_ITEMS: [string, string][] = [
-  ["Who teaches these classes?", "English Language, Mathematics and Computer Science are taught by Ibrahim Malick, founder of The Digital Tutor."],
+  ["Who teaches these classes?", "Ibrahim Malick teaches English and Computer Science; Waqas Ahmed Baig teaches Mathematics; Dr. Shams Hamid teaches Physics, Chemistry and Biology; Dr. Shaista Perween teaches Urdu. Pakistan Studies faculty details will be announced."],
   ["Are the classes live or recorded?", "Classes are delivered live online."],
+  ["Can we book a free assessment before enrolling?", "Yes. Choose a convenient time for a free diagnostic assessment and parent consultation using the booking link above. No payment is required."],
   ["What happens if my child misses a class?", "Our missed-class and recording policy will be shared with you directly after you register."],
-  ["How often are classes held?", "Mathematics meets weekly on Saturdays and English Language weekly on Fridays (each 6:00–7:00 PM PKT, 1 hour long). Computer Science meets Monday to Thursday, 7:00–8:30 PM PKT. Office hours run Monday–Friday from 7:30–8:15 PM PKT."],
+  ["How often are classes held?", "English: Monday, Wednesday and Saturday at 7:30 PM; Mathematics: Monday, Wednesday and Friday at 6:00 PM; Computer Science: Tuesday, Thursday and Saturday at 6:00 PM. All times PKT. Other subject timings will be confirmed by admissions."],
   ["Does the program guarantee a particular grade?", "No. The program provides teaching, practice, feedback and structured preparation, but no examination grade can be guaranteed."],
-  ["How will parents receive progress updates?", "Parents will receive regular reports covering attendance, homework, current strengths, areas for improvement and recommended next steps."],
+  ["How will parents receive progress updates?", "Parents will receive weekly reports covering attendance, homework, current strengths, areas for improvement and recommended next steps."],
   ["How do I pay?", "Registration is free. When you're ready to unlock a subject, pay via bank transfer from your dashboard — that subject unlocks once we verify your payment."],
   ["What is the refund policy?", "If you cancel within 7 days of your first payment, you'll receive a 100% refund. See our full Refund & Cancellation Policy for details."],
   ["Is The Digital Tutor affiliated with Cambridge?", "No. The Digital Tutor is an independent tuition provider and is not affiliated with or endorsed by Cambridge University Press & Assessment."],
 ];
 
 const COHORT_SCHEDULE = {
-  enrollment: "Open now — start with your subject's next scheduled class",
-  officeHours: "7:30 PM – 8:15 PM, Monday–Friday (PKT)",
-  sessionDuration: "1 hour",
+  enrollment: "January 11 cohort",
+  officeHours: "Weekly — confirm time with admissions",
 } as const;
 
 const WORKBOOK_THEMES = [
@@ -86,18 +87,9 @@ const WORKBOOK_THEMES = [
 ] as const;
 
 const SUBJECT_CLASS_TIME: Record<string, string> = {
-  "english-language": "Friday, 6:00 PM – 7:00 PM (PKT)",
-  "mathematics": "Saturday, 6:00 PM – 7:00 PM (PKT)",
-  "computer-science": "Monday–Thursday, 7:00 PM – 8:30 PM (PKT)",
-  "islamiyat": "Wednesday, 6:00 PM – 7:00 PM (PKT)",
-  "pakistan-studies": "Tuesday, 6:00 PM – 7:00 PM (PKT)",
-};
-
-// Most subjects are a single 1-hour weekly session; Computer Science meets
-// 4x/week at 90 minutes each, so its duration needs its own entry rather
-// than the shared COHORT_SCHEDULE.sessionDuration.
-const SUBJECT_SESSION_DURATION: Record<string, string> = {
-  "computer-science": "90 minutes",
+  "english-language": "Mon, Wed, Sat · 7:30 PM (PKT)",
+  "mathematics": "Mon, Wed, Fri · 6:00 PM (PKT)",
+  "computer-science": "Tue, Thu, Sat · 6:00 PM (PKT)",
 };
 
 function CohortCard({ subjectSlug, basePrice, isSignedInStudent, unlockedSubjects, fullyBooked }: { subjectSlug: string; basePrice: number; isSignedInStudent: boolean; unlockedSubjects: string[]; fullyBooked?: boolean }) {
@@ -114,7 +106,6 @@ function CohortCard({ subjectSlug, basePrice, isSignedInStudent, unlockedSubject
   const rows: [string, string][] = [
     ["Enrollment", fullyBooked ? "Coming soon" : COHORT_SCHEDULE.enrollment],
     ["Class day & time (PKT)", classTime ?? "To be confirmed"],
-    ["Session duration", SUBJECT_SESSION_DURATION[subjectSlug] ?? COHORT_SCHEDULE.sessionDuration],
     ["Weekly office hours", COHORT_SCHEDULE.officeHours],
     ["Monthly price", priceValue],
   ];
@@ -208,7 +199,6 @@ function IntroVideoCard({ label, title, videoUrl, thumbnailUrl }: { label: strin
 }
 
 export default async function OLevelPage() {
-  const instructor = getInstructor("ibrahim");
   const [mathIntro, englishIntro, session, workbooks] = await Promise.all([
     getIntroLecture("o-level", "mathematics"),
     getIntroLecture("o-level", "english-language"),
@@ -246,20 +236,25 @@ export default async function OLevelPage() {
             Where students are never left stuck.
           </p>
           <p className="lead" style={{ color: "rgba(255,255,255,.78)" }}>
-            Live online classes, weekly office hours, past-paper practice and regular parent progress reports for
+            Live online classes, Cambridge-style exam practice, personalized feedback and weekly parent progress reports for
             students preparing for Cambridge O Level and IGCSE examinations.
           </p>
           <p style={{ color: "#5eead4", fontWeight: 700, fontSize: ".95rem" }}>
-            Enroll anytime for English Language, Mathematics and Computer Science — classes start with the next scheduled session.
+            January 11 cohort: English, Urdu, Pakistan Studies, Computer Science, Mathematics, Physics, Chemistry and Biology.
           </p>
           <div className="actions">
             {isSignedInStudent ? (
               <CTAButton href="/dashboard" variant="accent">Go to My Dashboard</CTAButton>
             ) : (
-              <CTAButton href="#apply" variant="accent">Register Your Account</CTAButton>
+              <>
+                <CTAButton href="/o-level/diagnostic" variant="accent">Take a Free Subject Diagnostic</CTAButton>
+                <CTAButton href={DIAGNOSTIC_URL} variant="ghost">Book a Free Consultation</CTAButton>
+                <CTAButton href="#apply" variant="ghost">Register Free</CTAButton>
+              </>
             )}
             <CTAButton href="#subjects" variant="ghost">View Subjects and Schedule</CTAButton>
           </div>
+          <p style={{ color: "rgba(255,255,255,.88)", marginTop: 20 }}>Start with a free online subject assessment and book a parent consultation. <Link href="/scholarship" style={{ color: "#5eead4", fontWeight: 800 }}>Scholarships of 25%, 50% or up to 100% are available</Link>, subject to individual review and approval.</p>
           <div style={{ marginTop: 32, display: "flex", flexWrap: "wrap", gap: 10 }}>
             {TRUST_POINTS.map((t) => (
               <span key={t} className="badge teal">{t}</span>
@@ -341,10 +336,10 @@ export default async function OLevelPage() {
       <section id="subjects" className="section soft" style={{ scrollMarginTop: 90 }}>
         <div className="container">
           <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
-            <div className="eyebrow" style={{ justifyContent: "center" }}>Founding cohorts</div>
-            <h2 className="title">English Language, Mathematics and Computer Science</h2>
+            <div className="eyebrow" style={{ justifyContent: "center" }}>January 11 cohort</div>
+            <h2 className="title">Eight O Level Subjects for January 11</h2>
             <p className="lead" style={{ margin: "0 auto" }}>
-              These three subjects are open for enrollment now — join anytime and start with the next scheduled class.
+              Meet our specialist teachers. Confirmed class times are below; other subject timetables will be confirmed by admissions.
             </p>
           </div>
           <div className="grid grid-3" style={{ marginTop: 40 }}>
@@ -354,21 +349,30 @@ export default async function OLevelPage() {
           </div>
           <div className="card" style={{ marginTop: 24, textAlign: "center", background: "#eaf1ff", borderColor: "#c9dcfb" }}>
             <p style={{ margin: 0, fontWeight: 700, color: "var(--navy)" }}>Any 2 subjects: PKR 18,000 per month</p>
-            <p style={{ margin: "6px 0 0", fontWeight: 700, color: "var(--navy)" }}>All three subjects: PKR 24,000 per month</p>
+            <p style={{ margin: "6px 0 0", fontWeight: 700, color: "var(--navy)" }}>Any three subjects: PKR 24,000 per month</p>
           </div>
 
           <div style={{ maxWidth: 720, margin: "56px auto 0", textAlign: "center" }}>
-            <h2 className="title">Islamiyat, Pakistan Studies and Physics</h2>
-            <p className="lead" style={{ margin: "0 auto" }}>
-              These founding cohorts are fully booked. Join the waiting list below and we&apos;ll notify you as soon
-              as the next cohort opens.
-            </p>
+            <h2 className="title">Urdu, Pakistan Studies and Science Subjects</h2>
+            <p className="lead" style={{ margin: "0 auto" }}>Register your interest now; admissions will confirm the timetable and availability before payment.</p>
           </div>
-          <div className="grid grid-3" style={{ marginTop: 40 }}>
-            <CohortCard subjectSlug="islamiyat" basePrice={10000} isSignedInStudent={isSignedInStudent} unlockedSubjects={unlockedSubjects} fullyBooked />
-            <CohortCard subjectSlug="pakistan-studies" basePrice={10000} isSignedInStudent={isSignedInStudent} unlockedSubjects={unlockedSubjects} fullyBooked />
-            <CohortCard subjectSlug="physics" basePrice={10000} isSignedInStudent={isSignedInStudent} unlockedSubjects={unlockedSubjects} fullyBooked />
+          <div className="grid grid-3" style={{ marginTop: 32 }}>
+            {[
+              ["Urdu", "Dr. Shaista Perween · PhD in Urdu"],
+              ["Pakistan Studies", "Faculty and schedule to be confirmed"],
+              ["Physics", "Dr. Shams Hamid · University professor"],
+              ["Chemistry", "Dr. Shams Hamid · University professor"],
+              ["Biology", "Dr. Shams Hamid · University professor"],
+            ].map(([name, teacher]) => (
+              <article key={name} className="card">
+                <div className="eyebrow">January cohort · Register interest</div>
+                <h3>{name}</h3><p>{teacher}</p>
+                <p>Timetable to be announced.</p>
+                <a className="btn btn-primary" href={`mailto:ibrahim@thedigitaltutor.net?subject=${encodeURIComponent("O Level " + name + " — January cohort inquiry")}`}>Ask admissions →</a>
+              </article>
+            ))}
           </div>
+          <div className="actions" style={{ justifyContent: "center", marginTop: 24 }}><CTAButton href="/o-level/diagnostic">Take a Free Subject Diagnostic →</CTAButton><CTAButton href={DIAGNOSTIC_URL} secondary>Book a Free Consultation</CTAButton></div>
         </div>
       </section>
 
@@ -396,25 +400,7 @@ export default async function OLevelPage() {
         </div>
       </section>
 
-      {/* 5 — Meet Ibrahim */}
-      {instructor && (
-        <section className="section">
-          <div className="container">
-            <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
-              <div className="eyebrow" style={{ justifyContent: "center" }}>Your teacher</div>
-              <h2 className="title">Meet Your Founding Cohort Teacher</h2>
-            </div>
-            <div style={{ maxWidth: 780, margin: "40px auto 0" }}>
-              <InstructorProfile instructor={instructor} />
-              <p style={{ textAlign: "center", marginTop: 20 }}>
-                <Link href="/our-teaching-approach" style={{ color: "var(--blue)", fontWeight: 700 }}>
-                  Read about our teaching approach →
-                </Link>
-              </p>
-            </div>
-          </div>
-        </section>
-      )}
+      <FacultySection />
 
       {/* 6 — Founding-cohort pricing */}
       <section className="section soft">
@@ -427,8 +413,8 @@ export default async function OLevelPage() {
             <AcademyPricingTable />
           </div>
           <p style={{ textAlign: "center", marginTop: 28, color: "#6b7c93", fontSize: ".92rem" }}>
-            Need financial assistance?{" "}
-            <Link href="/scholarship" style={{ color: "#155eef", fontWeight: 700 }}>Apply for an Opportunity Scholarship →</Link>
+            Need financial assistance? Limited awards are subject to individual review and approval.{" "}
+            <Link href="/scholarship" style={{ color: "#155eef", fontWeight: 700 }}>Apply for a scholarship of 25%, 50%, or up to 100% →</Link>
           </p>
         </div>
       </section>
@@ -449,7 +435,7 @@ export default async function OLevelPage() {
               <li>Weekly attendance and homework summary</li>
               <li>Current strengths and areas for improvement</li>
               <li>Recommended next steps for the coming week</li>
-              <li>Direct line to the teacher via WhatsApp</li>
+              <li>A clear route to contact the teaching team</li>
             </ul>
           </div>
         </div>
@@ -506,7 +492,7 @@ export default async function OLevelPage() {
             <div className="card">
               <div className="icon">2</div>
               <h3>Pick a subject to unlock</h3>
-              <p>From your dashboard, choose English Language, Mathematics or Computer Science and submit your payment details for verification.</p>
+              <p>From your dashboard, choose an available subject and submit your payment details for verification. For other subjects, confirm availability with admissions first.</p>
             </div>
             <div className="card">
               <div className="icon">3</div>

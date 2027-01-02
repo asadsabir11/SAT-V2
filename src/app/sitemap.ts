@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const publicRoutes = [
     { url: BASE, priority: 1.0 },
     { url: `${BASE}/o-level`, priority: 0.9 },
+    { url: `${BASE}/o-level/diagnostic`, priority: 0.85 },
     { url: `${BASE}/founder-cohort`, priority: 0.9 },
     { url: `${BASE}/punjab-board-9th-class`, priority: 0.85 },
     { url: `${BASE}/punjab-board-10th-class`, priority: 0.85 },
@@ -20,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/join`, priority: 0.5 },
     { url: `${BASE}/parent-webinar`, priority: 0.8 },
     { url: `${BASE}/scholarship`, priority: 0.7 },
+    { url: `${BASE}/faculty`, priority: 0.8 },
     { url: `${BASE}/sample-report`, priority: 0.6 },
     { url: `${BASE}/contact`, priority: 0.6 },
     { url: `${BASE}/careers`, priority: 0.5 },

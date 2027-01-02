@@ -16,15 +16,12 @@ export function generateStaticParams() {
   return getOLevelSubjects().map((s) => ({ subject: s.slug }));
 }
 
-// Mirrors SUBJECT_CLASS_TIME in ../page.tsx — duplicated here (not
-// imported) since that file isn't a shared module, just the sibling
-// marketing page. Only the 3 subjects actually open for enrollment (the
-// other 3 — islamiyat, pakistan-studies, physics — show "Coming soon" with
-// no real day/time yet) get a schedule in the Course schema below.
-const SUBJECT_SCHEDULE: Record<string, { days: string[]; start: string; end: string; workload: string }> = {
-  "english-language": { days: ["Friday"], start: "18:00", end: "19:00", workload: "PT1H" },
-  "mathematics": { days: ["Saturday"], start: "18:00", end: "19:00", workload: "PT1H" },
-  "computer-science": { days: ["Monday", "Tuesday", "Wednesday", "Thursday"], start: "19:00", end: "20:30", workload: "PT1H30M" },
+// Only publish confirmed January dates and start times in Course schema.
+// Additional subjects await timetable confirmation.
+const SUBJECT_SCHEDULE: Record<string, { days: string[]; start: string }> = {
+  "english-language": { days: ["Monday", "Wednesday", "Saturday"], start: "19:30" },
+  "mathematics": { days: ["Monday", "Wednesday", "Friday"], start: "18:00" },
+  "computer-science": { days: ["Tuesday", "Thursday", "Saturday"], start: "18:00" },
 };
 
 function formatTime12h(t: string): string {
@@ -34,9 +31,9 @@ function formatTime12h(t: string): string {
   return `${h12}:${m.toString().padStart(2, "0")} ${period}`;
 }
 
-function formatSchedule(s: { days: string[]; start: string; end: string }): string {
-  const dayLabel = s.days.length > 1 ? `${s.days[0]}–${s.days[s.days.length - 1]}` : s.days[0];
-  return `${dayLabel}, ${formatTime12h(s.start)} – ${formatTime12h(s.end)} (PKT)`;
+function formatSchedule(s: { days: string[]; start: string }): string {
+  const dayLabel = s.days.join(", ");
+  return `${dayLabel}, ${formatTime12h(s.start)} (PKT)`;
 }
 
 // Ties the "Practice & past papers" card to each subject's own topic list
@@ -114,13 +111,11 @@ export default async function SubjectPage({
       hasCourseInstance: {
         "@type": "CourseInstance",
         courseMode: "online",
-        courseWorkload: schedule.workload,
         courseSchedule: {
           "@type": "Schedule",
           repeatFrequency: "P1W",
           byDay: schedule.days.map((d) => `https://schema.org/${d}`),
           startTime: schedule.start,
-          endTime: schedule.end,
         },
       },
     } : {}),
@@ -182,12 +177,10 @@ export default async function SubjectPage({
             landing here can still reach their lectures via the header/
             dashboard nav. */}
         <div className="actions">
-          <CTAButton href="/o-level#apply" variant="accent">View Schedule &amp; Register Now</CTAButton>
+          {schedule ? <CTAButton href="/o-level#apply" variant="accent">View Schedule &amp; Register Now</CTAButton> : <a className="btn btn-primary" href={`mailto:ibrahim@thedigitaltutor.net?subject=${encodeURIComponent("O Level " + subject.name + " inquiry")}`}>Ask admissions about availability →</a>}
         </div>
         <p style={{ marginTop: 12, color: "var(--muted)", fontSize: ".82rem", maxWidth: 560 }}>
-          Creating an account is free — you can preview the learning platform before paying anything. When you&apos;re
-          ready, unlock the course by paying via bank transfer from your dashboard; verification usually takes
-          one business day.
+          {schedule ? "Creating an account is free. Preview the learning platform before paying, then unlock an available subject from your dashboard." : "Please confirm the timetable and availability with admissions before making a payment."}
         </p>
         {subject.slug === "computer-science" && (
           <p style={{ marginTop: 4, color: "var(--muted)", fontSize: ".82rem" }}>
@@ -203,8 +196,8 @@ export default async function SubjectPage({
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, fontSize: ".88rem" }}>
               <span style={{ fontWeight: 800, color: "var(--navy)" }}>Founding cohort</span>
               <span style={{ color: "var(--muted)" }}>Target exam: {cohort.targetExam}</span>
-              <span style={{ color: "var(--muted)" }}>{cohort.scheduleLabel}</span>
-              <span className="badge teal">{cohort.status === "enrolling" ? "Now enrolling" : cohort.status}</span>
+              <span style={{ color: "var(--muted)" }}>{schedule ? cohort.scheduleLabel : "Contact admissions for details"}</span>
+              <span className="badge teal">{schedule ? "January 11 cohort" : "Timetable to be announced"}</span>
             </div>
           </div>
         )}
@@ -245,7 +238,7 @@ export default async function SubjectPage({
               <div className="card" key={slot.title}>
                 <p style={{ margin: 0, fontWeight: 800, color: "var(--navy)" }}>{slot.title}</p>
                 <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: ".88rem" }}>
-                  {slot.durationMins} minutes · {slot.cadence}
+                  {schedule ? slot.cadence : "Schedule to be confirmed"}
                 </p>
               </div>
             ))}

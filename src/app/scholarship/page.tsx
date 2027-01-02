@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth";
 import { getScholarshipByStudentUserId } from "@/lib/scholarships";
 
 const BASE_URL = "https://academy.thedigitaltutor.net";
-const DESC = "The Digital Tutor Opportunity Scholarship reserves fully funded places for students who show financial need and a genuine commitment to learning.";
+const DESC = "The Digital Tutor Opportunity Scholarship supports students with financial need and a genuine commitment to learning. O Level awards may cover 25%, 50%, or up to 100% of tuition.";
 
 export const metadata: Metadata = {
   title: "Opportunity Scholarship",
@@ -36,7 +36,7 @@ export default async function ScholarshipPage() {
           <div className="eyebrow" style={{ color: "#5eead4" }}>The Digital Tutor Opportunity Scholarship</div>
           <h1 className="display" style={{ color: "#fff" }}>Can&apos;t Afford Tuition? Don&apos;t Let That Stop You.</h1>
           <p className="lead" style={{ maxWidth: 680 }}>
-            The Digital Tutor is reserving a limited number of <strong>100% tuition scholarships</strong> for
+            For O Level, The Digital Tutor is reserving a limited number of <strong>25%, 50%, or up to 100% tuition scholarships</strong> for
             deserving students whose families cannot comfortably afford tuition.
           </p>
           <p className="lead" style={{ maxWidth: 680 }}>
@@ -51,11 +51,11 @@ export default async function ScholarshipPage() {
             {myScholarship ? (
               <Link href="/dashboard" className="btn btn-primary">Go to my dashboard →</Link>
             ) : (
-              <a href="#apply" className="btn btn-primary">Apply for a 100% Opportunity Scholarship →</a>
+              <a href="#apply" className="btn btn-primary">Apply for an Opportunity Scholarship →</a>
             )}
           </div>
           <p style={{ color: "#9fb3c8", fontSize: ".85rem", marginTop: 16 }}>
-            Applications are private, and scholarship students receive the same classes, resources and support as
+            Applications are private and subject to individual review and approval. The award amount will be confirmed by admissions; scholarship students receive the same classes, resources and support as
             every other Digital Tutor student.
           </p>
         </div>
@@ -108,10 +108,9 @@ export default async function ScholarshipPage() {
                   Takes a few minutes. No account, bank statements, or financial documents needed at this stage.
                 </p>
               </div>
-              <ScholarshipForm />
+              <ScholarshipForm defaultProgram="o-level" />
               <p style={{ textAlign: "center", color: "#6b7c93", fontSize: ".85rem", marginTop: 20 }}>
-                We review every application privately. If approved, we&apos;ll create your account and email you a
-                link to set your password — no need to register separately.
+                We review every application privately and confirm the award and any remaining tuition with each family. Full awards may include account setup; partial awards are arranged individually with admissions.
               </p>
             </>
           )}

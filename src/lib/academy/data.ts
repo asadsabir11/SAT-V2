@@ -22,19 +22,42 @@ export const INSTRUCTORS: Instructor[] = [
     photoUrl: "/ibrahim.jpeg",
     bio: "Ibrahim Malick is an experienced educator, technology executive and founder of The Digital Tutor. He brings more than 25 years of technology and leadership experience to the classroom, including expertise in mathematics, computer science, artificial intelligence, cloud computing, networking and cybersecurity.",
     teaches: [
-      "Mathematics",
       "Computer Science",
       "English Language",
-      "Islamiyat",
-      "Pakistan Studies",
     ],
     highlights: [
       "Former Executive Director at Iqra University",
       "25+ years of technology and leadership experience",
       "Experienced online educator and course creator",
       "Founder of The Digital Tutor",
-      "Personally teaching the initial English Language, Mathematics and Computer Science cohorts",
+      "Teaching English Language and Computer Science",
     ],
+  },
+  {
+    id: "waqas",
+    name: "Waqas Ahmed Baig",
+    title: "Mathematics Faculty",
+    bio: "Waqas Ahmed Baig teaches Mathematics, supporting structured problem-solving and exam preparation.",
+    teaches: ["Mathematics"],
+    highlights: ["O Level Mathematics", "SAT Mathematics"],
+  },
+  {
+    id: "shams",
+    name: "Dr. Shams Hamid",
+    title: "University Professor · Science Faculty",
+    photoUrl: "/images/faculty/dr-shams-hamid.jpg",
+    bio: "Dr. Shams Hamid teaches Physics, Chemistry and Biology at The Digital Tutor Academy.",
+    teaches: ["Physics", "Chemistry", "Biology"],
+    highlights: ["University professor", "Science faculty"],
+  },
+  {
+    id: "shaista",
+    name: "Dr. Shaista Perween",
+    title: "Urdu Faculty · PhD in Urdu",
+    photoUrl: "/images/faculty/dr-shaista-perween.jpg",
+    bio: "Dr. Shaista Perween brings her doctoral expertise in Urdu to the Academy’s Urdu teaching program.",
+    teaches: ["Urdu"],
+    highlights: ["PhD in Urdu"],
   },
 ];
 
@@ -74,11 +97,11 @@ export const SUBJECTS: Subject[] = [
       "Familiarity with past-paper question styles",
     ],
     classModel: [
-      { title: "Live class", durationMins: 60, type: "concept", cadence: "Saturdays" },
+      { title: "Live class", durationMins: 60, type: "concept", cadence: "Monday, Wednesday, Friday" },
     ],
     assessmentApproach:
       "Regular topical quizzes and monthly assessments to estimate current working level and highlight areas for improvement.",
-    instructorId: "ibrahim",
+    instructorId: "waqas",
     faqs: [
       {
         q: "How much does O Level Maths tuition cost in Pakistan?",
@@ -110,10 +133,10 @@ export const SUBJECTS: Subject[] = [
     syllabusCode: "2210",
     seoTitle: "O Level Computer Science Tuition (2210) | The Digital Tutor",
     seoH1: "Cambridge O Level Computer Science Tuition (2210)",
-    seoDescription: "Live online Cambridge O Level Computer Science 2210 tuition, Monday to Thursday, with exam practice and teacher support. See fees and schedule.",
+    seoDescription: "Live online Cambridge O Level Computer Science 2210 tuition, Tuesday, Thursday and Saturday, with exam practice and teacher support. See fees and schedule.",
     short: "Exam content connected to real-world technology.",
     description:
-      "Prepare for Cambridge O Level Computer Science 2210 with live online classes, Monday to Thursday, exam practice and support between sessions. Learn with Ibrahim Malick, educator and author of the O Level Computer Science Interactive Exam Workbook.",
+      "Prepare for Cambridge O Level Computer Science 2210 with live online classes, Tuesday, Thursday and Saturday, exam practice and support between sessions. Learn with Ibrahim Malick, educator and author of the O Level Computer Science Interactive Exam Workbook.",
     forWho: [
       "Students preparing for Cambridge O Level / IGCSE Computer Science",
       "Students who want theory explained with real-world context",
@@ -133,7 +156,7 @@ export const SUBJECTS: Subject[] = [
       "Real-world context that makes concepts stick",
     ],
     classModel: [
-      { title: "Live class", durationMins: 90, type: "concept", cadence: "Monday–Thursday" },
+      { title: "Live class", durationMins: 90, type: "concept", cadence: "Tuesday, Thursday, Saturday" },
     ],
     assessmentApproach:
       "Topical quizzes plus monthly assessments focused on exam-style questions.",
@@ -186,7 +209,7 @@ export const SUBJECTS: Subject[] = [
       "Exam-timing and structure strategies",
     ],
     classModel: [
-      { title: "Live class", durationMins: 60, type: "concept", cadence: "Fridays" },
+      { title: "Live class", durationMins: 60, type: "concept", cadence: "Monday, Wednesday, Saturday" },
     ],
     assessmentApproach:
       "Regular writing tasks with feedback and monthly assessments.",
@@ -237,7 +260,7 @@ export const SUBJECTS: Subject[] = [
     ],
     assessmentApproach:
       "Regular review questions and monthly assessments to track progress.",
-    instructorId: "ibrahim",
+    instructorId: "pending",
     faqs: [
       {
         q: "Is this Cambridge O Level Islamiyat?",
@@ -284,7 +307,7 @@ export const SUBJECTS: Subject[] = [
     ],
     assessmentApproach:
       "Regular review questions and monthly assessments, with extra focus on whichever component — History or Geography — needs the most practice.",
-    instructorId: "ibrahim",
+    instructorId: "pending",
     faqs: [
       {
         q: "Is this Cambridge O Level Pakistan Studies?",
@@ -335,7 +358,7 @@ export const SUBJECTS: Subject[] = [
     ],
     assessmentApproach:
       "Regular topical quizzes and monthly assessments, with worked solutions reviewed for whichever problems students found difficult.",
-    instructorId: "ibrahim",
+    instructorId: "shams",
     faqs: [
       {
         q: "Is this Cambridge O Level Physics or IGCSE Physics?",
@@ -426,9 +449,9 @@ export const COHORTS: Cohort[] = [
     id: "olevel-math-mj2027",
     program: "o-level",
     subjectSlug: "mathematics",
-    instructorId: "ibrahim",
+    instructorId: "waqas",
     targetExam: "May/June 2027",
-    scheduleLabel: "Live class, weekly on Saturdays",
+    scheduleLabel: "Monday, Wednesday, Friday at 6:00 PM PKT",
     status: "enrolling",
     capacity: 15,
     enrolled: 0,
@@ -439,7 +462,7 @@ export const COHORTS: Cohort[] = [
     subjectSlug: "computer-science",
     instructorId: "ibrahim",
     targetExam: "May/June 2027",
-    scheduleLabel: "Live class, Monday to Thursday",
+    scheduleLabel: "Tuesday, Thursday, Saturday at 6:00 PM PKT",
     status: "enrolling",
     capacity: 20,
     enrolled: 0,
@@ -450,7 +473,7 @@ export const COHORTS: Cohort[] = [
     subjectSlug: "english-language",
     instructorId: "ibrahim",
     targetExam: "May/June 2027",
-    scheduleLabel: "Live class, weekly on Fridays",
+    scheduleLabel: "Monday, Wednesday, Saturday at 7:30 PM PKT",
     status: "enrolling",
     capacity: 15,
     enrolled: 0,
@@ -459,7 +482,7 @@ export const COHORTS: Cohort[] = [
     id: "olevel-islamiyat-mj2027",
     program: "o-level",
     subjectSlug: "islamiyat",
-    instructorId: "ibrahim",
+    instructorId: "pending",
     targetExam: "May/June 2027",
     scheduleLabel: "Weekly live lesson + revision sessions",
     status: "enrolling",
@@ -470,7 +493,7 @@ export const COHORTS: Cohort[] = [
     id: "olevel-pakstudies-mj2027",
     program: "o-level",
     subjectSlug: "pakistan-studies",
-    instructorId: "ibrahim",
+    instructorId: "pending",
     targetExam: "May/June 2027",
     scheduleLabel: "Weekly live lesson + revision sessions",
     status: "enrolling",
@@ -481,7 +504,7 @@ export const COHORTS: Cohort[] = [
     id: "olevel-physics-mj2027",
     program: "o-level",
     subjectSlug: "physics",
-    instructorId: "ibrahim",
+    instructorId: "shams",
     targetExam: "May/June 2027",
     scheduleLabel: "Weekly concept class + weekly workshop",
     status: "enrolling",

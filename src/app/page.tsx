@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CTAButton, FAQAccordion, FeatureCard, PricingCard, VideoBox } from "@/components/site";
 import { EnrollmentBadge } from "@/components/EnrollmentBadge";
 import Link from "next/link";
+import { FacultySection } from "@/components/academy/FacultySection";
 
 // Title/description are inherited from the root layout — this only pins the
 // canonical, which the homepage was previously missing entirely.
@@ -43,16 +44,17 @@ export default function Home() {
         <div className="container hero-layout">
           <div>
             <div className="eyebrow">Global access · Serious accountability</div>
-            <h1 className="display">SAT® Prep and Cambridge O Level — Live Teaching, Global Access</h1>
+            <h1 className="display">Expert Teachers. Structured Learning. Progress Parents Can See.</h1>
             <p className="lead">
-              Weekly live classes, 24/7 AI tutoring, original practice, and parent progress reports —
+              Live classes with subject specialists, original practice, learning support and weekly parent progress reports —
               for SAT® applicants and Cambridge O Level / IGCSE students who need more than free self-study.
             </p>
             <div className="actions">
               <CTAButton href="/register">Register for SAT →</CTAButton>
-              <CTAButton href="/o-level#apply" secondary>Register for O Level →</CTAButton>
+              <CTAButton href="/o-level" secondary>O Level Free Diagnostic →</CTAButton>
               <CTAButton href="/punjab-board-9th-class#apply" secondary>Register for 9th Grade →</CTAButton>
             </div>
+            <p style={{ marginTop: 20 }}><Link href="/faculty" style={{ color: "var(--blue)", fontWeight: 800 }}>Meet our faculty →</Link></p>
             <div className="trust-strip">
               <span className="trust-item">Free SAT diagnostic — included after sign-up</span>
               <span className="trust-item">Cohort seats open now</span>
@@ -61,7 +63,7 @@ export default function Home() {
             </div>
             <p style={{ marginTop: 18 }}>
               <Link href="/scholarship" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#0f4d3f", background: "#e3fbf3", border: "1.5px solid #9fe8cf", borderRadius: 999, padding: "8px 18px", fontWeight: 800, fontSize: ".88rem", textDecoration: "none" }}>
-                🎓 Can&apos;t afford the fees? Apply for an Opportunity Scholarship →
+                🎓 O Level scholarships: 25%, 50% or up to 100% (subject to approval) →
               </Link>
             </p>
           </div>
@@ -74,6 +76,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <FacultySection />
 
       {/* SAT Stars banner — real November 2026 SAT results. */}
       <section className="section" style={{ paddingBottom: 20 }}>
@@ -131,14 +135,14 @@ export default function Home() {
             <article className="card" style={{ display: "flex", flexDirection: "column" }}>
               <h3 style={{ marginTop: 0 }}>Cambridge O Level / IGCSE</h3>
               <EnrollmentBadge program="o-level" />
-              <p style={{ flex: 1 }}>Live O Level tuition where students are never left stuck — open office hours and past-paper mastery.</p>
+              <p style={{ flex: 1 }}>January 11 cohort: English, Urdu, Pakistan Studies, Computer Science, Mathematics, Physics, Chemistry and Biology.</p>
               <ul className="check-list" style={{ margin: "14px 0 20px" }}>
                 <li>Live classes</li>
                 <li>Open office hours</li>
                 <li>Past-paper mastery</li>
-                <li>Parent reporting</li>
+                <li>Weekly parent progress reports</li>
               </ul>
-              <Link href="/o-level" className="btn btn-primary">Explore O Level</Link>
+              <Link href="/o-level" className="btn btn-primary">Explore O Level &amp; Book a Free Diagnostic</Link>
             </article>
             <article className="card" style={{ display: "flex", flexDirection: "column" }}>
               <h3 style={{ marginTop: 0 }}>9th Class (Punjab Board)</h3>

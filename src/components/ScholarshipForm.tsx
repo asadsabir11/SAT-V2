@@ -7,9 +7,11 @@ const OLEVEL_SUBJECTS: [string, string][] = [
   ["mathematics", "Mathematics"],
   ["english-language", "English Language"],
   ["computer-science", "Computer Science"],
-  ["islamiyat", "Islamiyat"],
+  ["urdu", "Urdu"],
   ["pakistan-studies", "Pakistan Studies"],
   ["physics", "Physics"],
+  ["chemistry", "Chemistry"],
+  ["biology", "Biology"],
 ];
 
 const INCOME_OPTIONS: [string, string][] = [
@@ -110,7 +112,7 @@ export function ScholarshipForm({ defaultProgram, studentName: defaultStudentNam
           students who genuinely want to learn and are prepared to work.
         </p>
         <p style={{ color: "#6b7c93", fontSize: ".88rem" }}>
-          Questions in the meantime? <a href="https://wa.me/" target="_blank" rel="noreferrer" style={{ color: "#155eef", fontWeight: 700 }}>Message us on WhatsApp</a>.
+          Questions in the meantime? <a href="mailto:ibrahim@thedigitaltutor.net?subject=Scholarship%20enquiry" style={{ color: "#155eef", fontWeight: 700 }}>Email admissions</a>.
         </p>
       </div>
     );
@@ -150,12 +152,14 @@ export function ScholarshipForm({ defaultProgram, studentName: defaultStudentNam
           {program === "o-level" && (
             <div className="field" style={{ gridColumn: "1 / -1" }}>
               <label>Subjects required</label>
-              <select name="subjectsRequired" multiple size={5} style={{ ...inputStyle, height: "auto" }}>
-                {OLEVEL_SUBJECTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-              <p style={{ margin: "6px 0 0", color: "#a0aec0", fontSize: ".78rem" }}>
-                Hold Ctrl (Windows) or Cmd (Mac) to select more than one.
-              </p>
+              <div className="grid grid-2" style={{ gap: 8 }}>
+                {OLEVEL_SUBJECTS.map(([value, label]) => (
+                  <label key={value} style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
+                    <input type="checkbox" name="subjectsRequired" value={value} />{label}
+                  </label>
+                ))}
+              </div>
+              <p style={{ margin: "6px 0 0", color: "#6b7c93", fontSize: ".78rem" }}>Select all subjects you need.</p>
             </div>
           )}
         </div>
@@ -223,7 +227,7 @@ export function ScholarshipForm({ defaultProgram, studentName: defaultStudentNam
       {error && <p style={{ color: "#dc2626", fontWeight: 600, fontSize: ".85rem" }}>⚠ {error}</p>}
 
       <button type="submit" className="btn btn-primary" disabled={submitting} style={{ minHeight: 46 }}>
-        {submitting ? "Submitting…" : "Apply for a 100% Opportunity Scholarship →"}
+        {submitting ? "Submitting…" : "Apply for an Opportunity Scholarship →"}
       </button>
       <p style={{ margin: 0, color: "#a0aec0", fontSize: ".78rem", textAlign: "center" }}>
         Applications are private. No financial documents required at this stage.

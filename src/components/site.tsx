@@ -134,7 +134,7 @@ function AuthBadge({ onUser }: { onUser?: (u: AuthUser) => void }) {
     </div>
   );
 }
-const FOOTER_EXPLORE=[["Home","/"],["SAT Prep","/founder-cohort"],["9th Class (Punjab Board)","/punjab-board-9th-class"],["10th Class (Punjab Board)","/punjab-board-10th-class"],["Scholarships","/scholarship"],["Our Books","/books"],["Our Teaching Approach","/our-teaching-approach"],["Guides for Parents","/guides"],["Careers","/careers"],["Login","/login"],["For Parents","/parent-webinar"],["Contact Us","/contact"],["Privacy Policy","/privacy"],["Terms of Service","/terms"]] as const;
+const FOOTER_EXPLORE=[["Home","/"],["SAT Prep","/founder-cohort"],["9th Class (Punjab Board)","/punjab-board-9th-class"],["10th Class (Punjab Board)","/punjab-board-10th-class"],["Scholarships","/scholarship"],["Our Books","/books"],["Our Faculty","/faculty"],["Free O Level Diagnostics","/o-level/diagnostic"],["Our Teaching Approach","/our-teaching-approach"],["Guides for Parents","/guides"],["Careers","/careers"],["Login","/login"],["For Parents","/parent-webinar"],["Contact Us","/contact"],["Privacy Policy","/privacy"],["Terms of Service","/terms"]] as const;
 const FOOTER_MARKETS=["Pakistan","Bangladesh","Nigeria","Indonesia","Malaysia","S. Korea","Haiti"];
 
 export function Header() {
@@ -172,7 +172,7 @@ export function Header() {
         </Link>
         <nav style={{display:"flex",gap:6,alignItems:"center",fontSize:".88rem",fontWeight:700,overflowX:"auto"}}>
           {navItems.map(([label, href]) => {
-            if (showCambridgeDropdown && href === "/o-level") return <NavDropdown key="cambridge" label="Cambridge" items={[["O Level", "/o-level"], ["A Level", "/a-level"]]} />;
+            if (showCambridgeDropdown && href === "/o-level") return <NavDropdown key="cambridge" label="Cambridge" items={[["O Level", "/o-level"], ["Free O Level Diagnostics", "/o-level/diagnostic"], ["A Level", "/a-level"]]} />;
             if (showCambridgeDropdown && href === "/a-level") return null;
             if (showPunjabBoardDropdown && href === "/punjab-board-9th-class") return <NavDropdown key="punjab-board" label="Punjab Board" items={[["9th Class", "/punjab-board-9th-class"], ["10th Class", "/punjab-board-10th-class"]]} />;
             if (showPunjabBoardDropdown && href === "/punjab-board-10th-class") return null;
@@ -265,9 +265,9 @@ export function Footer(){
               ) : (
                 <>
                   <p style={{color:"#a8c0d8",fontSize:".88rem",lineHeight:1.7,marginBottom:20}}>
-                    Register free for O Level English Language, Mathematics and Computer Science — pay only when you unlock a subject.
+                    Explore our eight O Level subjects. Start with a free subject diagnostic, then confirm your January cohort timetable with admissions.
                   </p>
-                  <Link href="/o-level#apply" className="footer-cta-btn footer-cta-primary">Register Now →</Link>
+                  <Link href="/o-level/diagnostic" className="footer-cta-btn footer-cta-primary">Take a Free Diagnostic →</Link>
                 </>
               )
             ) : (
@@ -278,7 +278,7 @@ export function Footer(){
               </>
             )}
             <p style={{color:"#4e6a88",fontSize:".78rem",marginTop:16,lineHeight:1.5}}>
-              Cohort seats open · Limited seats
+              {isOLevel ? "January 11 cohort · Scholarships subject to approval" : "Cohort seats open · Limited seats"}
             </p>
           </div>
         </div>
